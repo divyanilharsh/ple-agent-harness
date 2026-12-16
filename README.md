@@ -7,7 +7,7 @@ Starter agent harness for the Kaggle competition **Google – Agent Harness on P
 - `serve.py` — entrypoint started by the evaluator (`serve:` in `submission.yaml`); runs `taskbridge.run(harness.solve)` on `$PORT`.
 - `harness.py` — agent loop: model calls + tool definitions executed in the task container via `taskbridge.Session`.
 - `taskbridge.py` — WebSocket serve-protocol implementation and `Session` API (`exec`, `read_file`, `write_file`, `log`, `usage`, MCP client, relay).
-- `submission.yaml` — model declaration, build/install command, and serve command.
+- `submission.yaml` — model declaration, build/install command, and serve command. Default target: `google-cloud/gemini-4-argon` (flagship Gemini, `reasoning_effort="high"`). To compare/switch, set `model_api` to e.g. `google-cloud/claude-opus-5-5` (harness uses `reasoning_effort="max"` and prompt caching for Claude).
 - `requirements.txt` — pinned dependencies (`openai`, `websockets`).
 - `LICENSE` — Apache-2.0.
 

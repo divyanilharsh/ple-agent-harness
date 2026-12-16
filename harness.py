@@ -28,13 +28,26 @@ import openai
 import taskbridge
 
 MODEL = os.environ["MODEL_NAME"]
-# The model's highest reasoning level: max for Claude, GLM, GPT-6 and
-# DeepSeek-V4, high for the others (Gemini refuses max). REASONING_EFFORT
-# overrides it.
-MAX_EFFORT_MODELS = ("claude", "glm", "gpt-6", "deepseek-v4")
-EFFORT = os.environ.get("REASONING_EFFORT") or (
-    "max" if any(m in MODEL.lower() for m in MAX_EFFORT_MODELS) else "high"
-)
+
+
+def effort_for(model_name: str) -> str:
+  """Returns the highest valid reasoning effort for a sponsored model.
+
+  Claude, GLM, GPT-6 and DeepSeek-V4 accept "max". Gemini models accept
+  low/medium/high (Gemini refuses "max"). Gemini 4 Argon specifically takes
+  low/medium/high and reasons best at "high"; never send it a token
+  thinkingBudget (that returns HTTP 400).
+  """
+  name = model_name.lower()
+  if any(m in name for m in ("claude", "glm", "gpt-6", "deepseek-v4")):
+    return "max"
+  if "gemini" in name:
+    return "high"
+  return "high"
+
+
+# REASONING_EFFORT (set via submission.yaml env:) overrides the default.
+EFFORT = os.environ.get("REASONING_EFFORT") or effort_for(MODEL)
 WRAP_UP_SEC = 240  # ask for the summary this long before the time limit
 WRAP_UP = {
     "role": "user",
