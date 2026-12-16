@@ -18,6 +18,15 @@ Autonomous agent harness for the Kaggle competition **Google – Agent Harness o
   - `extractors.py` — stdlib mixed-file extraction (txt/md/json/csv/eml/docx/xlsx; guarded optional PDF fallback), bounded corpus index + authority filtering.
   - `register.py` — evidence coverage, requirement register CSV/Markdown, minimal OOXML memo renderer + reopened claim/heading/negation verification.
   - `apps.py` — scoped MCP client over advertised HTTP (`initialize`, `tools/list`, `tools/call`, SSE parsing), read-only query policy, receipts/idempotency/lost-ack reconciliation via readback.
+  - `package.py` — deterministic archive/CSV contracts, placeholder/vocab checks, stdlib XLSX writer/reader, live formula dependency map + independent recalculation/stale-cache verification.
+  - `joins.py` — unit conversions, DXF text parser, drawing↔schedule↔narrative cross-file join checks.
+  - `repair.py` — dependency invalidation, defect fingerprinting, repair rounds/limits, best-candidate preservation.
+  - `scheduling.py` — precedence scheduling with shared resource calendars, schedule replay, catalogue/combo search, quantity rollup.
+  - `engineering.py` — civil/mechanical/electrical/structural calculation plugins with unit/boundary/scenario/convergence checks.
+  - `bim.py` — grid calibration/reconciliation, deterministic IFC4 STEP generator/parser/verifier, clearance checks, clean-scratch determinism runner.
+  - `optimizer.py` — bounded verified search with incumbent trace and interruption semantics.
+  - `evaluation.py` — dev-mean/reliability/efficiency metrics, paired bootstrap CI, trial aggregation, UNRUN pilot table, contamination and provenance/replay-delta tools.
+  - `release.py` — final entry/artifact validation, manifest/staleness/secret/size/hash checks, release checklist.
   - `pipeline.py` — end-to-end controlled pipeline (Intake → Contract → Resolve → Solve → Stage → Verify → Publish → Act → Finish).
 - `submission.yaml` — model declaration (`google-cloud/gemini-4-argon`), build/install command, serve command.
 - `requirements.txt` — pinned dependencies (`openai==3.26.1`, `websockets==15.0.1`).
@@ -32,7 +41,7 @@ Autonomous agent harness for the Kaggle competition **Google – Agent Harness o
 python -m unittest discover -s tests -p 'test_*.py' -v
 ```
 
-Tests (51) cover: proposal/verdict/receipt contract validation; reordered concurrent replies and oversized frame rejection; scope/path containment; monotonic budget/reserve phases; cancellation while the model is blocked (exactly one done frame, previous output preserved); authority/revision resolution; generic solver/verification mutations; interrupted/bad replacement preservation; an end-to-end fake-evaluator run with changed IDs, demand, suppliers and paths; mixed-file extraction/indexing; register/memo render+reopen checks; and MCP discovery/read-only policy/idempotent action/lost-ack reconciliation.
+Tests (86) cover: proposal/verdict/receipt contract validation; reordered concurrent replies and oversized frame rejection; scope/path containment; monotonic budget/reserve phases; cancellation while the model is blocked (exactly one done frame, previous output preserved); authority/revision resolution; generic solver/verification mutations; interrupted/bad replacement preservation; an end-to-end fake-evaluator run with changed IDs, demand, suppliers and paths; mixed-file extraction/indexing; register/memo render+reopen checks; MCP discovery/read-only policy/idempotent action/lost-ack reconciliation; archive/CSV contracts; live workbook formulas/stale cache; drawing-schedule-narrative joins; repair escalation/invalidation; scheduling/resource replay/catalogue search; civil/mechanical/electrical/structural plugins; BIM calibration/IFC generation/determinism/clearances; bounded search/optimizer; evaluation metrics/bootstrap/pilot table/contamination; and release validation (stale manifest/secret/size/hash).
 
 ## Official local validation
 
