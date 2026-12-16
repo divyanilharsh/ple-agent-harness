@@ -15,7 +15,9 @@ Autonomous agent harness for the Kaggle competition **Google – Agent Harness o
   - `domain.py` — registered deterministic solvers (`min_cost_pack_purchasing`).
   - `render.py` / `verify.py` — staged renderers, independent verification, atomic verified publication with previous-output preservation.
   - `models.py` / `prompts.py` — declared-model gateway (OpenAI-compatible, Argon/Claude effort handling) + deterministic fake model + role prompts.
-  - `apps.py` — scoped MCP/app transaction receipts.
+  - `extractors.py` — stdlib mixed-file extraction (txt/md/json/csv/eml/docx/xlsx; guarded optional PDF fallback), bounded corpus index + authority filtering.
+  - `register.py` — evidence coverage, requirement register CSV/Markdown, minimal OOXML memo renderer + reopened claim/heading/negation verification.
+  - `apps.py` — scoped MCP client over advertised HTTP (`initialize`, `tools/list`, `tools/call`, SSE parsing), read-only query policy, receipts/idempotency/lost-ack reconciliation via readback.
   - `pipeline.py` — end-to-end controlled pipeline (Intake → Contract → Resolve → Solve → Stage → Verify → Publish → Act → Finish).
 - `submission.yaml` — model declaration (`google-cloud/gemini-4-argon`), build/install command, serve command.
 - `requirements.txt` — pinned dependencies (`openai==3.26.1`, `websockets==15.0.1`).
@@ -30,7 +32,7 @@ Autonomous agent harness for the Kaggle competition **Google – Agent Harness o
 python -m unittest discover -s tests -p 'test_*.py' -v
 ```
 
-Tests cover: proposal/verdict/receipt contract validation; reordered concurrent replies and oversized frame rejection; scope/path containment; monotonic budget/reserve phases; cancellation while the model is blocked (exactly one done frame, previous output preserved); authority/revision resolution; generic solver/verification mutations; interrupted/bad replacement preservation; and an end-to-end fake-evaluator run with changed IDs, demand, suppliers and paths.
+Tests (51) cover: proposal/verdict/receipt contract validation; reordered concurrent replies and oversized frame rejection; scope/path containment; monotonic budget/reserve phases; cancellation while the model is blocked (exactly one done frame, previous output preserved); authority/revision resolution; generic solver/verification mutations; interrupted/bad replacement preservation; an end-to-end fake-evaluator run with changed IDs, demand, suppliers and paths; mixed-file extraction/indexing; register/memo render+reopen checks; and MCP discovery/read-only policy/idempotent action/lost-ack reconciliation.
 
 ## Official local validation
 
