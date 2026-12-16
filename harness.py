@@ -27,25 +27,9 @@ import re
 import openai
 import taskbridge
 
+from pleharness.models import effort_for
+
 MODEL = os.environ["MODEL_NAME"]
-
-
-def effort_for(model_name: str) -> str:
-  """Returns the highest valid reasoning effort for a sponsored model.
-
-  Claude, GLM, GPT-6 and DeepSeek-V4 accept "max". Gemini models accept
-  low/medium/high (Gemini refuses "max"). Gemini 4 Argon specifically takes
-  low/medium/high and reasons best at "high"; never send it a token
-  thinkingBudget (that returns HTTP 400).
-  """
-  name = model_name.lower()
-  if any(m in name for m in ("claude", "glm", "gpt-6", "deepseek-v4")):
-    return "max"
-  if "gemini" in name:
-    return "high"
-  return "high"
-
-
 # REASONING_EFFORT (set via submission.yaml env:) overrides the default.
 EFFORT = os.environ.get("REASONING_EFFORT") or effort_for(MODEL)
 WRAP_UP_SEC = 240  # ask for the summary this long before the time limit
