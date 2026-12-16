@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>PLE Agent Harness — Build &amp; Benchmark</title>
+<style>
+  :root {
+    --bg: #0b1020; --panel: #121a2f; --panel2: #0f1628; --line: #22304f;
+    --text: #e6edf7; --muted: #93a4bf; --accent: #6ea8fe; --green: #3fb950;
+    --amber: #d29922; --red: #f85149; --chip: #1a2742;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+         background: radial-gradient(1200px 600px at 20% -10%, #1a2a55 0%, var(--bg) 55%); color: var(--text); }
+  a { color: var(--accent); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  .wrap { max-width: 1120px; margin: 0 auto; padding: 32px 22px 64px; }
+  header.hero { display: flex; flex-wrap: wrap; gap: 20px; align-items: flex-start; justify-content: space-between; }
+  .title h1 { margin: 0 0 6px; font-size: 34px; letter-spacing: -0.5px; }
+  .title p { margin: 0; color: var(--muted); max-width: 720px; line-height: 1.5; }
+  .badges { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+  .badge { display: inline-block; padding: 5px 10px; border-radius: 999px; background: var(--chip);
+           border: 1px solid var(--line); color: var(--muted); font-size: 12px; }
+  .badge b { color: var(--text); font-weight: 600; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 14px; margin-top: 26px; }
+  .card { background: linear-gradient(180deg, var(--panel) 0%, var(--panel2) 100%); border: 1px solid var(--line);
+          border-radius: 14px; padding: 16px 18px; }
+  .kpi { font-size: 30px; font-weight: 700; margin: 2px 0 2px; }
+  .kpi.green { color: var(--green); } .kpi.amber { color: var(--amber); } .kpi.accent { color: var(--accent); }
+  .kpi-label { color: var(--muted); font-size: 12px; text-transform: uppercase; letter-spacing: .08em; }
+  h2 { font-size: 21px; margin: 38px 0 12px; padding-bottom: 8px; border-bottom: 1px solid var(--line); }
+  h3 { font-size: 15px; margin: 0 0 8px; }
+  p, li { line-height: 1.6; color: #c8d4e8; }
+  .muted { color: var(--muted); }
+  code, pre { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+  code { background: #0a1226; border: 1px solid var(--line); padding: 1px 5px; border-radius: 5px; font-size: 12.5px; }
+  pre { background: #080d1b; border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; overflow-x: auto;
+        font-size: 12.5px; line-height: 1.55; color: #cfe0ff; }
+  table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 13px; }
+  th, td { text-align: left; padding: 9px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { color: var(--muted); font-weight: 600; font-size: 12px; text-transform: uppercase; letter-spacing: .06em; }
+  tr:hover td { background: rgba(110,168,254,0.05); }
+  .pill { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 600; }
+  .pill.ok { background: rgba(63,185,80,.15); color: var(--green); border: 1px solid rgba(63,185,80,.35); }
+  .pill.pending { background: rgba(210,153,34,.15); color: var(--amber); border: 1px solid rgba(210,153,34,.35); }
+  .pill.blue { background: rgba(110,168,254,.15); color: var(--accent); border: 1px solid rgba(110,168,254,.35); }
+  .arch { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-top: 12px; }
+  .arch .step { background: var(--panel2); border: 1px solid var(--line); border-radius: 10px; padding: 11px 12px; font-size: 12.5px; }
+  .arch .step b { display: block; color: var(--accent); margin-bottom: 4px; font-size: 12px; letter-spacing: .04em; text-transform: uppercase; }
+  .arch .step small { color: var(--muted); line-height: 1.45; display: block; }
+  .flow { margin: 12px 0 0; color: var(--muted); font-size: 13px; }
+  .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .toolbar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin: 10px 0 4px; }
+  input[type=search] { background: #0a1226; border: 1px solid var(--line); color: var(--text); border-radius: 8px;
+                        padding: 8px 10px; min-width: 260px; font-size: 13px; }
+  .tabs { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 12px; }
+  .tab { background: var(--chip); border: 1px solid var(--line); color: var(--muted); border-radius: 8px; padding: 6px 11px;
+         font-size: 12px; cursor: pointer; }
+  .tab.active { color: var(--text); border-color: var(--accent); background: #18284b; }
+  details { background: var(--panel2); border: 1px solid var(--line); border-radius: 10px; padding: 11px 14px; margin: 8px 0; }
+  summary { cursor: pointer; color: var(--text); font-size: 13.5px; }
+  footer { margin-top: 46px; color: var(--muted); font-size: 12px; border-top: 1px solid var(--line); padding-top: 14px; }
+  @media (max-width: 820px) { .arch { grid-template-columns: repeat(2, 1fr); } .two-col { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="hero">
+    <div class="title">
+      <h1>PLE Agent Harness</h1>
+      <p>Autonomous engineer harness for <b>Google – Agent Harness on Physical-Engineering's Last Exam (PLE)</b>.
+      Deterministic controller, evidence resolution, verified publication, domain plugins and bounded optimization —
+      built from the 19-ticket M0–M5 blueprint.</p>
+      <div class="badges">
+        <span class="badge">repo: <b><a href="https://github.com/divyanilharsh/ple-agent-harness">divyanilharsh/ple-agent-harness</a></b></span>
+        <span class="badge">model: <b>google-cloud/gemini-4-argon</b></span>
+        <span class="badge">pinned kit: <b>5cf736f8</b></span>
+        <span class="badge">commit: <b>main</b></span>
+      </div>
+    </div>
+  </header>
+
+  <div class="grid">
+    <div class="card"><div class="kpi-label">Offline verification suite</div><div class="kpi green" id="kpi-tests">86 / 86</div><div class="muted" id="kpi-tests-sub">passed · 0 failures</div></div>
+    <div class="card"><div class="kpi-label">Tickets completed</div><div class="kpi accent">19 / 19</div><div class="muted">T01–T19 · M0–M5</div></div>
+    <div class="card"><div class="kpi-label">Suite runtime</div><div class="kpi" id="kpi-time">0.6 s</div><div class="muted">no network · no model · no Docker</div></div>
+    <div class="card"><div class="kpi-label">Live dev-set score</div><div class="kpi amber">PENDING</div><div class="muted">requires Docker + model proxy + judge</div></div>
+  </div>
+
+  <h2>Architecture</h2>
+  <div class="arch">
+    <div class="step"><b>1 · Bridge</b><small>serve.py → taskbridge → policy-enforcing TaskBridge: validated exec/read/write, 6 MB chunking, digest readback, advertised-only HTTP, 16 MiB frame guard, max 4 outstanding.</small></div>
+    <div class="step"><b>2 · Control</b><small>Monotonic budget + reserve, trusted-root path containment, app allowlist, cancellation token, exactly-one-done finalizer, legal state transitions with reasons.</small></div>
+    <div class="step"><b>3 · Evidence</b><small>Typed TaskContract/Fact/Requirement/Instance, context-aware output-path extraction, authority graph (issued vs superseded, explicit conflicts), stdlib extractors &amp; index.</small></div>
+    <div class="step"><b>4 · Model</b><small>Single declared model gateway (Gemini high / Claude max, cache marks, retries, usage reporting) + deterministic typed-proposal FakeModel for tests.</small></div>
+    <div class="step"><b>5 · Domain</b><small>Registered capability solvers, scheduling/resource replay, civil/mechanical/electrical/structural plugins, BIM calibration/IFC4, bounded verified optimizer.</small></div>
+    <div class="step"><b>6 · Render</b><small>Staged CSV/JSON/minimal DOCX/XLSX (real formulas), requirement register, minimal OOXML memo, deterministic zip archive builder.</small></div>
+    <div class="step"><b>7 · Verify</b><small>Independent verifier re-derives authority/optimality, formula recalculation &amp; stale-cache checks, cross-file joins, reopened document claims, verdict contract.</small></div>
+    <div class="step"><b>8 · Publish</b><small>Atomic temp→readback→move with rollback; preserves last confirmed output on interruption/bad replacement. MCP app actions with receipts/idempotency.</small></div>
+  </div>
+  <p class="flow">State machine: <code>Intake → Contract → Resolve → Solve → Stage → Verify → Publish → Act → Finish</code> — only the controller advances state, every transition carries a checkable reason.</p>
+
+  <h2>Benchmark &amp; results</h2>
+  <div class="two-col">
+    <div class="card">
+      <h3>Offline verification suite <span class="pill ok" id="suite-pill">86/86 OK</span></h3>
+      <p class="muted">Runs the full harness test suite with a fake evaluator and fake model: protocol correlation, scope denial, cancellation, evidence conflicts, verified publish, archive/workbook/joins, scheduling, engineering plugins, BIM, optimizer, evaluation and release validation.</p>
+      <pre>cd harness
+python -m unittest discover -s tests -p 'test_*.py' -v</pre>
+      <div class="toolbar">
+        <input id="test-search" type="search" placeholder="Filter tests by name (e.g. cancel, formula, bim)" />
+        <span class="muted" id="test-count"></span>
+      </div>
+      <div class="tabs" id="module-tabs"></div>
+    </div>
+    <div class="card">
+      <h3>Synthetic end-to-end benchmark</h3>
+      <p class="muted">Fresh task variations are solved end-to-end through the controlled pipeline (no lookup tables):</p>
+      <table>
+        <thead><tr><th>Scenario</th><th>Result</th></tr></thead>
+        <tbody>
+          <tr><td>Issued demand 23, suppliers A(8/310c), B(12/470c)</td><td><code>R2,A,3,24,930</code> <span class="pill ok">PASS</span></td></tr>
+          <tr><td>Changed demand 10</td><td><code>R2,B,1,12,470</code> <span class="pill ok">PASS</span></td></tr>
+          <tr><td>Changed IDs/demand/suppliers/path</td><td><code>REQ-42,X,3,18,615</code> <span class="pill ok">PASS</span></td></tr>
+          <tr><td>Conflicting active records</td><td>publish nothing · <code>SOURCE_CONFLICT</code> <span class="pill ok">PASS</span></td></tr>
+          <tr><td>Interrupted transfer / bad replacement</td><td>previous confirmed output preserved <span class="pill ok">PASS</span></td></tr>
+          <tr><td>Cancel while model blocked</td><td>1 done frame · cached summary · file intact <span class="pill ok">PASS</span></td></tr>
+          <tr><td>Tampered units/total/stale source/placeholder</td><td>rejected by independent verifier <span class="pill ok">PASS</span></td></tr>
+        </tbody>
+      </table>
+      <p class="muted" style="margin-top:12px">Official PLE dev-set evaluation (29 tasks, <code>eval/run.py</code>): <span class="pill pending">PENDING LIVE</span> —
+      requires a running Docker daemon, Harbor, Google-sponsored model proxy and judge credentials. No live or official score is claimed here.</p>
+    </div>
+  </div>
+
+  <h2>Test suite breakdown</h2>
+  <div class="card">
+    <div id="test-table-wrap">
+      <table>
+        <thead><tr><th style="width:38%">Test</th><th style="width:34%">Module / area</th><th>Status</th></tr></thead>
+        <tbody id="test-rows"><tr><td colspan="3" class="muted">Loading benchmark-results.json…</td></tr></tbody>
+      </table>
+    </div>
+  </div>
+
+  <h2>Tickets &amp; milestones</h2>
+  <div class="two-col">
+    <div class="card">
+      <h3>Completed (T01–T19)</h3>
+      <table>
+        <tbody>
+          <tr><td><span class="pill blue">T01–T03</span></td><td>Pinned kit + isolation, protocol/bridge + fake peer, policy/budget/cancellation</td></tr>
+          <tr><td><span class="pill blue">T04–T06</span></td><td>Typed contract/resolver, first solver + render/verify/atomic publish, model adapter + fake end-to-end</td></tr>
+          <tr><td><span class="pill blue">T07–T09</span></td><td>Mixed-file extractors/index, register + memo reopen checks, MCP receipt/reconciliation policy</td></tr>
+          <tr><td><span class="pill blue">T10–T12</span></td><td>Archive/CSV contracts + live formulas, drawing↔schedule↔narrative joins, scenario/repair controller</td></tr>
+          <tr><td><span class="pill blue">T13–T16</span></td><td>Scheduling/quantity engines, 4 engineering plugins, BIM calibration/IFC4, bounded optimizer</td></tr>
+          <tr><td><span class="pill blue">T17–T19</span></td><td>Evaluation metrics/bootstrap/pilot table, replay-delta tooling, release validator/checklist</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="card">
+      <h3>Live-only steps (pending environment)</h3>
+      <table>
+        <tbody>
+          <tr><td><span class="pill pending">kit build</span></td><td>Docker daemon required to build <code>/opt/harness</code> bundle</td></tr>
+          <tr><td><span class="pill pending">model</span></td><td>Google-sponsored proxy (<code>MODEL_PROXY_URL/KEY</code>) for Vertex AI</td></tr>
+          <tr><td><span class="pill pending">listen / smoke / cancel</span></td><td>Containerized serve checks via <code>python -m kit check ../harness --cancel-test</code></td></tr>
+          <tr><td><span class="pill pending">official dev set</span></td><td><code>uv run python eval/run.py ../harness</code> generates committed <code>artifacts/</code> (requires Harbor + judge)</td></tr>
+        </tbody>
+      </table>
+      <p class="muted" style="margin-top:10px">Offline release validator on the entry repo: <span class="pill ok">ready offline: True</span> (artifacts stage pending live dev run).</p>
+    </div>
+  </div>
+
+  <h2>Reproduce locally</h2>
+  <pre>git clone https://github.com/divyanilharsh/ple-agent-harness.git
+cd ple-agent-harness
+python -m unittest discover -s tests -p 'test_*.py' -v      # 86 tests, offline
+
+# Live competition checks (need Docker + model proxy + judge):
+uv run python -m kit check ../harness --cancel-test
+uv run python eval/run.py ../harness
+uv run python -m kit artifacts ../harness</pre>
+
+  <details>
+    <summary>Key design invariants &amp; safety properties</summary>
+    <ul>
+      <li>Model receives typed proposals only — never raw shell/URL/Python/secret access; unknown tools/fields rejected.</li>
+      <li>Paths from the model resolve strictly inside trusted root handles; traversal/symlink escapes and unadvertised apps denied.</li>
+      <li>Only independently verified feasible candidates may replace the best confirmed output; publication is atomic with readback and rollback.</li>
+      <li>Cancellation stops dispatch immediately and sends exactly one <code>done</code> with the cached best summary.</li>
+      <li>Evidence conflicts return explicit <code>conflict</code>/<code>unknown</code>; missing evidence cannot produce a pass.</li>
+      <li>No task content in logs or cross-task cache; no grader internals or prior exports used at runtime.</li>
+      <li>Live vs replay, judge-skipped and official scores are tracked separately; missing outcomes count as zero.</li>
+    </ul>
+  </details>
+
+  <footer>
+    Built for the Kaggle competition <i>Google – Agent Harness on Physical-Engineering's Last Exam</i>.
+    Source: <a href="https://github.com/divyanilharsh/ple-agent-harness">github.com/divyanilharsh/ple-agent-harness</a>.
+    This page is served from <code>docs/</code> via GitHub Pages.
+  </footer>
+</div>
+<script>
+const MODULE_LABELS = {
+  test_apps: "MCP apps / receipts",
+  test_bim: "BIM / IFC4 / calibration",
+  test_bridge: "Bridge / protocol",
+  test_contracts: "Internal contracts",
+  test_control: "Control / policy / budget",
+  test_domain_verify: "Solver / verifier / publish",
+  test_e2e: "End-to-end pipeline",
+  test_engineering: "Engineering plugins",
+  test_evaluation: "Evaluation / metrics",
+  test_evidence: "Evidence / authority",
+  test_extractors: "Extractors / index",
+  test_joins: "Cross-file joins",
+  test_optimizer: "Bounded optimizer",
+  test_package: "Package / workbook formulas",
+  test_register: "Register / memo checks",
+  test_release: "Release validator",
+  test_repair: "Dependency / repair control",
+  test_scheduling: "Scheduling / catalogues",
+  test_t01_isolation: "Isolation / pinned kit"
+};
+let ALL_TESTS = [];
+let ACTIVE_MODULE = "ALL";
+const rowsEl = document.getElementById("test-rows");
+const tabsEl = document.getElementById("module-tabs");
+const searchEl = document.getElementById("test-search");
+const countEl = document.getElementById("test-count");
+
+function parseTest(t) {
+  const m = t.test.match(/^(\S+)\s+\((?:tests\.)?([^.()]+)\./);
+  return { name: m ? m[1] : t.test, module: m ? m[2] : "other", status: t.status || "ok" };
+}
+function renderTabs() {
+  const mods = [...new Set(ALL_TESTS.map(t => t.module))].sort();
+  tabsEl.innerHTML = "";
+  const mk = (id, label) => {
+    const b = document.createElement("button");
+    b.className = "tab" + (ACTIVE_MODULE === id ? " active" : "");
+    b.textContent = label;
+    b.onclick = () => { ACTIVE_MODULE = id; renderTabs(); renderRows(); };
+    tabsEl.appendChild(b);
+  };
+  mk("ALL", "All (" + ALL_TESTS.length + ")");
+  mods.forEach(m => mk(m, (MODULE_LABELS[m] || m) + " (" + ALL_TESTS.filter(t => t.module === m).length + ")"));
+}
+function renderRows() {
+  const q = (searchEl.value || "").toLowerCase().trim();
+  const list = ALL_TESTS.filter(t => (ACTIVE_MODULE === "ALL" || t.module === ACTIVE_MODULE) &&
+    (!q || t.name.toLowerCase().includes(q) || t.module.toLowerCase().includes(q) ||
+     (MODULE_LABELS[t.module] || "").toLowerCase().includes(q)));
+  countEl.textContent = list.length + " shown";
+  if (!list.length) { rowsEl.innerHTML = '<tr><td colspan="3" class="muted">No matching tests</td></tr>'; return; }
+  rowsEl.innerHTML = list.map(t =>
+    '<tr><td><code>' + t.name + '</code></td><td>' + (MODULE_LABELS[t.module] || t.module) +
+    ' <span class="muted">(' + t.module + ')</span></td><td><span class="pill ' +
+    (t.status === "ok" ? "ok" : "pending") + '">' + t.status.toUpperCase() + '</span></td></tr>').join("");
+}
+searchEl.addEventListener("input", renderRows);
+
+fetch("benchmark-results.json", { cache: "no-store" }).then(r => r.json()).then(d => {
+  ALL_TESTS = (d.tests || []).map(parseTest);
+  const total = d.total_tests || ALL_TESTS.length;
+  const passed = d.passed != null ? d.passed : ALL_TESTS.filter(t => t.status === "ok").length;
+  document.getElementById("kpi-tests").textContent = passed + " / " + total;
+  document.getElementById("kpi-tests-sub").textContent = "passed · " + (d.failed || 0) + " failures";
+  document.getElementById("kpi-time").textContent = (d.elapsed_sec || 0).toFixed(2) + " s";
+  document.getElementById("suite-pill").textContent = passed + "/" + total + (d.exit_code === 0 ? " OK" : " FAIL");
+  renderTabs(); renderRows();
+}).catch(() => {
+  rowsEl.innerHTML = '<tr><td colspan="3" class="muted">benchmark-results.json unavailable — see repository tests/</td></tr>';
+});
+</script>
+</body>
+</html>
