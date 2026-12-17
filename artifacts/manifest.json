@@ -1,20 +1,25 @@
 {
   "format": 1,
   "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
-  "created": "2026-12-17T06:20:17Z",
+  "created": "2026-12-17T15:13:52Z",
   "harness": {
     "name": "ple-agent-harness",
     "model_api": "openai-compatible/deepseek-chat",
-    "tree": "02a46c3c5795d120efcdce325ee9d40f82f54c71f1800da0c3a950f1ed1f86a8",
+    "tree": "fc48a9e22863e9fc89489e8ab600ad8a216a55772e7935489598ccf2723b978a",
     "files": {
-      ".github/workflows/cloud-benchmark.yml": "100644 0e12dc239c8acde18d6dae6f1f5b2aa627686880",
-      ".github/workflows/cloud-full-29.yml": "100644 94e577bc731ea64ddbc4dda02ee2bac7d1174baa",
+      ".github/workflows/cloud-benchmark.yml": "100644 ddc1f55bf7cde57eee17f368ddd1ee027868f56e",
+      ".github/workflows/cloud-full-29.yml": "100644 efeadc716a1e68032f6b73485a59c5c5ee64a7e5",
+      ".github/workflows/cloud-subset.yml": "100644 8501ba4c063b02771218f762d84420edc74d1efa",
+      ".github/workflows/diagnose-clone.yml": "100644 2c6135fd744b35deb21107dbc1c3d32dcc305da5",
+      ".github/workflows/provider-status.yml": "100644 c76706f94365323994e60879a96fd5dbc6f412d8",
+      ".github/workflows/publish-dev-artifacts.yml": "100644 1f586845577b3a3344648d86e0c5cdc32b632725",
       ".gitignore": "100644 319b24bc0e065e880cceb4ebf15a4d6190901dfc",
       "LICENSE": "100644 261eeb9e9f8b2b4b0d119366dda99c6fd7d35c64",
       "PINNED_KIT.md": "100644 a8d983eb6aaab7ca73fef83781018a00e005e1ec",
       "README.md": "100644 3886b0a054d9c81e8bee8a18c7a7c64e9465c801",
       "docs/.nojekyll": "100644 e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
       "docs/benchmark-results.json": "100644 0fb116403f27d65192338f8dffa74c98892debd7",
+      "docs/full-run-results.json": "100644 acf560293aba6bd1e987ab31d10f58bf3d8d568a",
       "docs/index.html": "100644 578e3eae809458b8017e9196c15ee7edf3de70c6",
       "harness.py": "100644 c966c5f85baa3c611823c24069d161c7ef7052c6",
       "pleharness/__init__.py": "100644 57bf28eb511134367638c7fe8a16f193ccf9977f",
@@ -67,7 +72,7 @@
       "tests/test_scheduling.py": "100644 b2b72b55529a43c607debe9859b4649a341ffa2e",
       "tests/test_t01_isolation.py": "100644 61175df986014ec3b42be49d8bc4aaa2de7d8917"
     },
-    "commit": "f6eec7c97437271144adc690dc7fe7699a398312",
+    "commit": "345ceb07dcb5bf2c14a6b383ee4b159c673ffc8c",
     "dirty": true
   },
   "tasks": {
@@ -751,16 +756,30 @@
       "skipped": []
     },
     "wind-diaphragm-shear": {
+      "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
       "run": "full-wind-diaphragm-shear",
       "trial": "wind-diaphragm-shear__EJ4e3qg",
       "ended": "ok",
       "reward": 0.215873,
       "tree": "02a46c3c5795d120efcdce325ee9d40f82f54c71f1800da0c3a950f1ed1f86a8",
-      "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
       "files": {
         "filesystem/final_batch4__structural_task5_wind_diaphragm_shear__blind/output/submission.zip": "c5c0250a9318e3ad77111bc1baa08b1a3176c2b6"
       },
       "final_message": "b933e3bfe0ba96c0abd3d07d9e353fdd52566a3e",
+      "deleted": [],
+      "skipped": []
+    },
+    "solar-supplemental-review": {
+      "run": "subset-solar-solar-supplemental-review",
+      "trial": "solar-supplemental-review__ppewfGG",
+      "ended": "ok",
+      "reward": 1.0,
+      "tree": "fc48a9e22863e9fc89489e8ab600ad8a216a55772e7935489598ccf2723b978a",
+      "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
+      "files": {
+        "filesystem/Bramwick_Commons_Screen_Memo.docx": "68e96a6cad036f8e793cfd65edd07c1302343dc9"
+      },
+      "final_message": "2a9202761610ddfc12d18311e51f8ca7ef255190",
       "deleted": [],
       "skipped": []
     }
