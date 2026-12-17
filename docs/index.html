@@ -82,7 +82,7 @@
   </header>
 
   <div class="grid">
-    <div class="card"><div class="kpi-label">Offline verification suite</div><div class="kpi green" id="kpi-tests">86 / 86</div><div class="muted" id="kpi-tests-sub">passed · 0 failures</div></div>
+    <div class="card"><div class="kpi-label">Offline verification suite</div><div class="kpi green" id="kpi-tests">93 / 93</div><div class="muted" id="kpi-tests-sub">passed · 0 failures</div></div>
     <div class="card"><div class="kpi-label">Tickets completed</div><div class="kpi accent">19 / 19</div><div class="muted">T01–T19 · M0–M5</div></div>
     <div class="card"><div class="kpi-label">Suite runtime</div><div class="kpi" id="kpi-time">0.6 s</div><div class="muted">no network · no model · no Docker</div></div>
     <div class="card"><div class="kpi-label">Live dev-set score</div><div class="kpi amber">PENDING</div><div class="muted">requires Docker + model proxy + judge</div></div>
@@ -101,10 +101,24 @@
   </div>
   <p class="flow">State machine: <code>Intake → Contract → Resolve → Solve → Stage → Verify → Publish → Act → Finish</code> — only the controller advances state, every transition carries a checkable reason.</p>
 
+  <h2>Runtime integration (review fixes)</h2>
+  <div class="card">
+    <table>
+      <thead><tr><th>Priority</th><th>Issue</th><th>Fix implemented</th><th>Test evidence</th></tr></thead>
+      <tbody>
+        <tr><td><span class="pill ok">P0</span></td><td>Advanced controller disconnected from <code>serve.py</code></td><td><code>harness.solve</code> now runs <code>run_harness</code>: TaskBridge + Budget + ScopePolicy + Controller state machine + Finalizer + ModelGateway + MCP discovery; state transitions logged/audited.</td><td><code>test_runtime.py::test_controller_connected_and_deliverable_verified</code></td></tr>
+        <tr><td><span class="pill ok">P0</span></td><td>Premature completion</td><td>Deterministic deliverable extraction from the instruction; after every candidate final answer the controller verifies files exist/non-empty/readable archives; missing deliverables trigger bounded repair prompts (max 3) or an explicit <code>COMPLETION NOT VERIFIED</code> summary.</td><td><code>test_premature_completion_rejected_then_repaired</code>, <code>test_unrepaired_completion_is_never_claimed_verified</code></td></tr>
+        <tr><td><span class="pill ok">P1</span></td><td>Fixed 240 s deadline reserve</td><td>Removed <code>WRAP_UP_SEC = 240</code>; monotonic <code>Budget</code> reserve = <code>min(25% T, max(15 s, 10% T))</code>; tool access remains until the computed reserve window; short 200 s task keeps reserve 20 s and <code>tool_choice=auto</code>.</td><td><code>test_short_deadline_adaptive_reserve_keeps_tools_available</code>, <code>test_reserve_window_wraps_up_without_tools</code></td></tr>
+        <tr><td><span class="pill ok">P1</span></td><td>MCP integration disconnected</td><td>Runtime discovers each advertised MCP server via <code>AppTransaction.discover()</code>, exposes sanitized tools to the model, and routes tool calls through <code>AppTransaction.invoke()</code> with policy receipts/idempotency and error handling.</td><td><code>test_runtime_mcp_discovery_and_tool_invocation</code></td></tr>
+      </tbody>
+    </table>
+    <p class="muted" style="margin-top:10px">Cancellation during a blocked model call still returns the cached summary exactly once and preserves existing files (<code>test_runtime_cancel_returns_cached_summary_and_preserves_file</code>).</p>
+  </div>
+
   <h2>Benchmark &amp; results</h2>
   <div class="two-col">
     <div class="card">
-      <h3>Offline verification suite <span class="pill ok" id="suite-pill">86/86 OK</span></h3>
+      <h3>Offline verification suite <span class="pill ok" id="suite-pill">93/93 OK</span></h3>
       <p class="muted">Runs the full harness test suite with a fake evaluator and fake model: protocol correlation, scope denial, cancellation, evidence conflicts, verified publish, archive/workbook/joins, scheduling, engineering plugins, BIM, optimizer, evaluation and release validation.</p>
       <pre>cd harness
 python -m unittest discover -s tests -p 'test_*.py' -v</pre>
@@ -176,7 +190,7 @@ python -m unittest discover -s tests -p 'test_*.py' -v</pre>
   <h2>Reproduce locally</h2>
   <pre>git clone https://github.com/divyanilharsh/ple-agent-harness.git
 cd ple-agent-harness
-python -m unittest discover -s tests -p 'test_*.py' -v      # 86 tests, offline
+python -m unittest discover -s tests -p 'test_*.py' -v      # 93 tests, offline
 
 # Live competition checks (need Docker + model proxy + judge):
 uv run python -m kit check ../harness --cancel-test
@@ -222,7 +236,8 @@ const MODULE_LABELS = {
   test_release: "Release validator",
   test_repair: "Dependency / repair control",
   test_scheduling: "Scheduling / catalogues",
-  test_t01_isolation: "Isolation / pinned kit"
+  test_t01_isolation: "Isolation / pinned kit",
+  test_runtime: "Runtime integration (serve path)"
 };
 let ALL_TESTS = [];
 let ACTIVE_MODULE = "ALL";

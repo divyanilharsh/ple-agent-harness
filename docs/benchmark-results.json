@@ -1,355 +1,476 @@
 {
   "suite": "PLE harness offline verification suite",
-  "python": "3.11.12",
+  "python": "3.13.5",
   "command": "python -m unittest discover -s tests -p 'test_*.py' -v",
   "exit_code": 0,
-  "elapsed_sec": 1.063,
-  "total_tests": 86,
-  "passed": 86,
+  "elapsed_sec": 0.938,
+  "total_tests": 93,
+  "passed": 93,
   "failed": 0,
   "tests": [
     {
-      "test": "test_absent_app_and_unadvertised_url_denied (test_apps.AppTests.test_absent_app_and_unadvertised_url_denied)",
+      "test": "test_absent_app_and_unadvertised_url_denied",
+      "module": "AppTests",
       "status": "ok"
     },
     {
-      "test": "test_action_reconciles_and_is_idempotent (test_apps.AppTests.test_action_reconciles_and_is_idempotent)",
+      "test": "test_action_reconciles_and_is_idempotent",
+      "module": "AppTests",
       "status": "ok"
     },
     {
-      "test": "test_discover_and_read_only_policy (test_apps.AppTests.test_discover_and_read_only_policy)",
+      "test": "test_discover_and_read_only_policy",
+      "module": "AppTests",
       "status": "ok"
     },
     {
-      "test": "test_lost_acknowledgment_reconciled_by_readback (test_apps.AppTests.test_lost_acknowledgment_reconciled_by_readback)",
+      "test": "test_lost_acknowledgment_reconciled_by_readback",
+      "module": "AppTests",
       "status": "ok"
     },
     {
-      "test": "test_clearance_checks (test_bim.BimTests.test_clearance_checks)",
+      "test": "test_clearance_checks",
+      "module": "BimTests",
       "status": "ok"
     },
     {
-      "test": "test_deterministic_clean_scratch_run (test_bim.BimTests.test_deterministic_clean_scratch_run)",
+      "test": "test_deterministic_clean_scratch_run",
+      "module": "BimTests",
       "status": "ok"
     },
     {
-      "test": "test_generate_parse_verify_and_mutations (test_bim.BimTests.test_generate_parse_verify_and_mutations)",
+      "test": "test_generate_parse_verify_and_mutations",
+      "module": "BimTests",
       "status": "ok"
     },
     {
-      "test": "test_shifted_grid_calibration (test_bim.BimTests.test_shifted_grid_calibration)",
+      "test": "test_shifted_grid_calibration",
+      "module": "BimTests",
       "status": "ok"
     },
     {
-      "test": "test_bridge_chunked_write_and_readback (test_bridge.BridgeTests.test_bridge_chunked_write_and_readback)",
+      "test": "test_bridge_chunked_write_and_readback",
+      "module": "BridgeTests",
       "status": "ok"
     },
     {
-      "test": "test_cancel_pending_slow_call (test_bridge.BridgeTests.test_cancel_pending_slow_call)",
+      "test": "test_cancel_pending_slow_call",
+      "module": "BridgeTests",
       "status": "ok"
     },
     {
-      "test": "test_cancel_state_affects_exec (test_bridge.BridgeTests.test_cancel_state_affects_exec)",
+      "test": "test_cancel_state_affects_exec",
+      "module": "BridgeTests",
       "status": "ok"
     },
     {
-      "test": "test_correlates_out_of_order_replies_and_bounds_outstanding (test_bridge.BridgeTests.test_correlates_out_of_order_replies_and_bounds_outstanding)",
+      "test": "test_correlates_out_of_order_replies_and_bounds_outstanding",
+      "module": "BridgeTests",
       "status": "ok"
     },
     {
-      "test": "test_http_only_advertised_urls (test_bridge.BridgeTests.test_http_only_advertised_urls)",
+      "test": "test_http_only_advertised_urls",
+      "module": "BridgeTests",
       "status": "ok"
     },
     {
-      "test": "test_interrupted_and_short_write_fail (test_bridge.BridgeTests.test_interrupted_and_short_write_fail)",
+      "test": "test_interrupted_and_short_write_fail",
+      "module": "BridgeTests",
       "status": "ok"
     },
     {
-      "test": "test_oversized_frame_rejected (test_bridge.BridgeTests.test_oversized_frame_rejected)",
+      "test": "test_oversized_frame_rejected",
+      "module": "BridgeTests",
       "status": "ok"
     },
     {
-      "test": "test_usage_model_mismatch_rejected (test_bridge.BridgeTests.test_usage_model_mismatch_rejected)",
+      "test": "test_usage_model_mismatch_rejected",
+      "module": "BridgeTests",
       "status": "ok"
     },
     {
-      "test": "test_invalid_proposals (test_contracts.ContractTests.test_invalid_proposals)",
+      "test": "test_invalid_proposals",
+      "module": "ContractTests",
       "status": "ok"
     },
     {
-      "test": "test_receipt_rules (test_contracts.ContractTests.test_receipt_rules)",
+      "test": "test_receipt_rules",
+      "module": "ContractTests",
       "status": "ok"
     },
     {
-      "test": "test_valid_proposals (test_contracts.ContractTests.test_valid_proposals)",
+      "test": "test_valid_proposals",
+      "module": "ContractTests",
       "status": "ok"
     },
     {
-      "test": "test_verdict_rules (test_contracts.ContractTests.test_verdict_rules)",
+      "test": "test_verdict_rules",
+      "module": "ContractTests",
       "status": "ok"
     },
     {
-      "test": "test_budget_math_and_phases (test_control.ControlTests.test_budget_math_and_phases)",
+      "test": "test_budget_math_and_phases",
+      "module": "ControlTests",
       "status": "ok"
     },
     {
-      "test": "test_cancel_while_model_blocked_preserves_previous_output (test_control.ControlTests.test_cancel_while_model_blocked_preserves_previous_output)",
+      "test": "test_cancel_while_model_blocked_preserves_previous_output",
+      "module": "ControlTests",
       "status": "ok"
     },
     {
-      "test": "test_controller_transitions_require_reason (test_control.ControlTests.test_controller_transitions_require_reason)",
+      "test": "test_controller_transitions_require_reason",
+      "module": "ControlTests",
       "status": "ok"
     },
     {
-      "test": "test_finalizer_exactly_once (test_control.ControlTests.test_finalizer_exactly_once)",
+      "test": "test_finalizer_exactly_once",
+      "module": "ControlTests",
       "status": "ok"
     },
     {
-      "test": "test_scope_policy_paths_and_apps (test_control.ControlTests.test_scope_policy_paths_and_apps)",
+      "test": "test_scope_policy_paths_and_apps",
+      "module": "ControlTests",
       "status": "ok"
     },
     {
-      "test": "test_untimed_default_and_short_direct_path (test_control.ControlTests.test_untimed_default_and_short_direct_path)",
+      "test": "test_untimed_default_and_short_direct_path",
+      "module": "ControlTests",
       "status": "ok"
     },
     {
-      "test": "test_example_solution_and_generic_changes (test_domain_verify.DomainVerifyTests.test_example_solution_and_generic_changes)",
+      "test": "test_example_solution_and_generic_changes",
+      "module": "DomainVerifyTests",
       "status": "ok"
     },
     {
-      "test": "test_render_and_publish_atomic_preserve_on_failure (test_domain_verify.DomainVerifyTests.test_render_and_publish_atomic_preserve_on_failure)",
+      "test": "test_render_and_publish_atomic_preserve_on_failure",
+      "module": "DomainVerifyTests",
       "status": "ok"
     },
     {
-      "test": "test_solver_rejects_bad_instance (test_domain_verify.DomainVerifyTests.test_solver_rejects_bad_instance)",
+      "test": "test_solver_rejects_bad_instance",
+      "module": "DomainVerifyTests",
       "status": "ok"
     },
     {
-      "test": "test_verifier_rejects_wrong_units_total_stale_placeholder (test_domain_verify.DomainVerifyTests.test_verifier_rejects_wrong_units_total_stale_placeholder)",
+      "test": "test_verifier_rejects_wrong_units_total_stale_placeholder",
+      "module": "DomainVerifyTests",
       "status": "ok"
     },
     {
-      "test": "test_conflicting_active_records_publish_nothing (test_e2e.E2ETests.test_conflicting_active_records_publish_nothing)",
+      "test": "test_conflicting_active_records_publish_nothing",
+      "module": "E2ETests",
       "status": "ok"
     },
     {
-      "test": "test_direct_short_task_and_state_history (test_e2e.E2ETests.test_direct_short_task_and_state_history)",
+      "test": "test_direct_short_task_and_state_history",
+      "module": "E2ETests",
       "status": "ok"
     },
     {
-      "test": "test_end_to_end_fresh_variation (test_e2e.E2ETests.test_end_to_end_fresh_variation)",
+      "test": "test_end_to_end_fresh_variation",
+      "module": "E2ETests",
       "status": "ok"
     },
     {
-      "test": "test_interrupted_transfer_keeps_previous_confirmed_output (test_e2e.E2ETests.test_interrupted_transfer_keeps_previous_confirmed_output)",
+      "test": "test_interrupted_transfer_keeps_previous_confirmed_output",
+      "module": "E2ETests",
       "status": "ok"
     },
     {
-      "test": "test_invalid_model_proposal_rejected (test_e2e.E2ETests.test_invalid_model_proposal_rejected)",
+      "test": "test_invalid_model_proposal_rejected",
+      "module": "E2ETests",
       "status": "ok"
     },
     {
-      "test": "test_missing_input_evidence (test_e2e.E2ETests.test_missing_input_evidence)",
+      "test": "test_missing_input_evidence",
+      "module": "E2ETests",
       "status": "ok"
     },
     {
-      "test": "test_civil_footing_positive_boundary_mutation (test_engineering.EngineeringTests.test_civil_footing_positive_boundary_mutation)",
+      "test": "test_civil_footing_positive_boundary_mutation",
+      "module": "EngineeringTests",
       "status": "ok"
     },
     {
-      "test": "test_electrical_voltage_drop_boundary_and_mutation (test_engineering.EngineeringTests.test_electrical_voltage_drop_boundary_and_mutation)",
+      "test": "test_electrical_voltage_drop_boundary_and_mutation",
+      "module": "EngineeringTests",
       "status": "ok"
     },
     {
-      "test": "test_mechanical_pipe_and_convergence (test_engineering.EngineeringTests.test_mechanical_pipe_and_convergence)",
+      "test": "test_mechanical_pipe_and_convergence",
+      "module": "EngineeringTests",
       "status": "ok"
     },
     {
-      "test": "test_structural_diaphragm_positive_boundary_mutation (test_engineering.EngineeringTests.test_structural_diaphragm_positive_boundary_mutation)",
+      "test": "test_structural_diaphragm_positive_boundary_mutation",
+      "module": "EngineeringTests",
       "status": "ok"
     },
     {
-      "test": "test_bootstrap_and_aggregate (test_evaluation.EvaluationTests.test_bootstrap_and_aggregate)",
+      "test": "test_bootstrap_and_aggregate",
+      "module": "EvaluationTests",
       "status": "ok"
     },
     {
-      "test": "test_metrics_missing_outcomes_and_reliability (test_evaluation.EvaluationTests.test_metrics_missing_outcomes_and_reliability)",
+      "test": "test_metrics_missing_outcomes_and_reliability",
+      "module": "EvaluationTests",
       "status": "ok"
     },
     {
-      "test": "test_pilot_table_unrun_and_contamination (test_evaluation.EvaluationTests.test_pilot_table_unrun_and_contamination)",
+      "test": "test_pilot_table_unrun_and_contamination",
+      "module": "EvaluationTests",
       "status": "ok"
     },
     {
-      "test": "test_provenance_and_replay_deltas (test_evaluation.EvaluationTests.test_provenance_and_replay_deltas)",
+      "test": "test_provenance_and_replay_deltas",
+      "module": "EvaluationTests",
       "status": "ok"
     },
     {
-      "test": "test_authority_graph_precedence_and_conflict (test_evidence.EvidenceTests.test_authority_graph_precedence_and_conflict)",
+      "test": "test_authority_graph_precedence_and_conflict",
+      "module": "EvidenceTests",
       "status": "ok"
     },
     {
-      "test": "test_conflicting_active_records_return_explicit_error (test_evidence.EvidenceTests.test_conflicting_active_records_return_explicit_error)",
+      "test": "test_conflicting_active_records_return_explicit_error",
+      "module": "EvidenceTests",
       "status": "ok"
     },
     {
-      "test": "test_contract_extraction_changes_paths (test_evidence.EvidenceTests.test_contract_extraction_changes_paths)",
+      "test": "test_contract_extraction_changes_paths",
+      "module": "EvidenceTests",
       "status": "ok"
     },
     {
-      "test": "test_no_active_record_is_unknown (test_evidence.EvidenceTests.test_no_active_record_is_unknown)",
+      "test": "test_no_active_record_is_unknown",
+      "module": "EvidenceTests",
       "status": "ok"
     },
     {
-      "test": "test_resolve_new_identifiers_and_demand (test_evidence.EvidenceTests.test_resolve_new_identifiers_and_demand)",
+      "test": "test_resolve_new_identifiers_and_demand",
+      "module": "EvidenceTests",
       "status": "ok"
     },
     {
-      "test": "test_validation_rejects_bad_inputs (test_evidence.EvidenceTests.test_validation_rejects_bad_inputs)",
+      "test": "test_validation_rejects_bad_inputs",
+      "module": "EvidenceTests",
       "status": "ok"
     },
     {
-      "test": "test_csv_eml_json (test_extractors.ExtractorTests.test_csv_eml_json)",
+      "test": "test_csv_eml_json",
+      "module": "ExtractorTests",
       "status": "ok"
     },
     {
-      "test": "test_docx_roundtrip (test_extractors.ExtractorTests.test_docx_roundtrip)",
+      "test": "test_docx_roundtrip",
+      "module": "ExtractorTests",
       "status": "ok"
     },
     {
-      "test": "test_index_retrieval_governing_and_low_confidence (test_extractors.ExtractorTests.test_index_retrieval_governing_and_low_confidence)",
+      "test": "test_index_retrieval_governing_and_low_confidence",
+      "module": "ExtractorTests",
       "status": "ok"
     },
     {
-      "test": "test_low_confidence_unsupported_and_invalid_docx (test_extractors.ExtractorTests.test_low_confidence_unsupported_and_invalid_docx)",
+      "test": "test_low_confidence_unsupported_and_invalid_docx",
+      "module": "ExtractorTests",
       "status": "ok"
     },
     {
-      "test": "test_xlsx_stdlib_fallback (test_extractors.ExtractorTests.test_xlsx_stdlib_fallback)",
+      "test": "test_xlsx_stdlib_fallback",
+      "module": "ExtractorTests",
       "status": "ok"
     },
     {
-      "test": "test_mutations_tag_layer_unit_narrative (test_joins.JoinTests.test_mutations_tag_layer_unit_narrative)",
+      "test": "test_mutations_tag_layer_unit_narrative",
+      "module": "JoinTests",
       "status": "ok"
     },
     {
-      "test": "test_parse_and_clean_join (test_joins.JoinTests.test_parse_and_clean_join)",
+      "test": "test_parse_and_clean_join",
+      "module": "JoinTests",
       "status": "ok"
     },
     {
-      "test": "test_unit_conversion_and_dimension_mismatch (test_joins.JoinTests.test_unit_conversion_and_dimension_mismatch)",
+      "test": "test_unit_conversion_and_dimension_mismatch",
+      "module": "JoinTests",
       "status": "ok"
     },
     {
-      "test": "test_budget_interrupt_preserves_incumbent (test_optimizer.OptimizerTests.test_budget_interrupt_preserves_incumbent)",
+      "test": "test_budget_interrupt_preserves_incumbent",
+      "module": "OptimizerTests",
       "status": "ok"
     },
     {
-      "test": "test_feasible_improvement_and_infeasible_cheaper_rejected (test_optimizer.OptimizerTests.test_feasible_improvement_and_infeasible_cheaper_rejected)",
+      "test": "test_feasible_improvement_and_infeasible_cheaper_rejected",
+      "module": "OptimizerTests",
       "status": "ok"
     },
     {
-      "test": "test_time_interrupt_and_infeasible_bound (test_optimizer.OptimizerTests.test_time_interrupt_and_infeasible_bound)",
+      "test": "test_time_interrupt_and_infeasible_bound",
+      "module": "OptimizerTests",
       "status": "ok"
     },
     {
-      "test": "test_archive_build_and_validation (test_package.PackageTests.test_archive_build_and_validation)",
+      "test": "test_archive_build_and_validation",
+      "module": "PackageTests",
       "status": "ok"
     },
     {
-      "test": "test_archive_symlink_and_caps (test_package.PackageTests.test_archive_symlink_and_caps)",
+      "test": "test_archive_symlink_and_caps",
+      "module": "PackageTests",
       "status": "ok"
     },
     {
-      "test": "test_csv_vocab_placeholder_duplicates (test_package.PackageTests.test_csv_vocab_placeholder_duplicates)",
+      "test": "test_csv_vocab_placeholder_duplicates",
+      "module": "PackageTests",
       "status": "ok"
     },
     {
-      "test": "test_live_workbook_formulas_and_staleness (test_package.PackageTests.test_live_workbook_formulas_and_staleness)",
+      "test": "test_live_workbook_formulas_and_staleness",
+      "module": "PackageTests",
       "status": "ok"
     },
     {
-      "test": "test_coverage_and_register (test_register.RegisterMemoTests.test_coverage_and_register)",
+      "test": "test_coverage_and_register",
+      "module": "RegisterMemoTests",
       "status": "ok"
     },
     {
-      "test": "test_missing_evidence_rejected (test_register.RegisterMemoTests.test_missing_evidence_rejected)",
+      "test": "test_missing_evidence_rejected",
+      "module": "RegisterMemoTests",
       "status": "ok"
     },
     {
-      "test": "test_negated_or_missing_claim_rejected (test_register.RegisterMemoTests.test_negated_or_missing_claim_rejected)",
+      "test": "test_negated_or_missing_claim_rejected",
+      "module": "RegisterMemoTests",
       "status": "ok"
     },
     {
-      "test": "test_verified_memo_preserves_headings_and_claims (test_register.RegisterMemoTests.test_verified_memo_preserves_headings_and_claims)",
+      "test": "test_verified_memo_preserves_headings_and_claims",
+      "module": "RegisterMemoTests",
       "status": "ok"
     },
     {
-      "test": "test_build_manifest_hash_changes (test_release.ReleaseTests.test_build_manifest_hash_changes)",
+      "test": "test_build_manifest_hash_changes",
+      "module": "ReleaseTests",
       "status": "ok"
     },
     {
-      "test": "test_oversized_artifact_and_missing_manifest (test_release.ReleaseTests.test_oversized_artifact_and_missing_manifest)",
+      "test": "test_oversized_artifact_and_missing_manifest",
+      "module": "ReleaseTests",
       "status": "ok"
     },
     {
-      "test": "test_secret_and_forbidden_file_detected (test_release.ReleaseTests.test_secret_and_forbidden_file_detected)",
+      "test": "test_secret_and_forbidden_file_detected",
+      "module": "ReleaseTests",
       "status": "ok"
     },
     {
-      "test": "test_stale_manifest_detected (test_release.ReleaseTests.test_stale_manifest_detected)",
+      "test": "test_stale_manifest_detected",
+      "module": "ReleaseTests",
       "status": "ok"
     },
     {
-      "test": "test_valid_entry_ready (test_release.ReleaseTests.test_valid_entry_ready)",
+      "test": "test_valid_entry_ready",
+      "module": "ReleaseTests",
       "status": "ok"
     },
     {
-      "test": "test_best_candidate_only_replaced_by_verified_feasible (test_repair.RepairTests.test_best_candidate_only_replaced_by_verified_feasible)",
+      "test": "test_best_candidate_only_replaced_by_verified_feasible",
+      "module": "RepairTests",
       "status": "ok"
     },
     {
-      "test": "test_budget_exhaustion_retains_best (test_repair.RepairTests.test_budget_exhaustion_retains_best)",
+      "test": "test_budget_exhaustion_retains_best",
+      "module": "RepairTests",
       "status": "ok"
     },
     {
-      "test": "test_dependency_invalidation (test_repair.RepairTests.test_dependency_invalidation)",
+      "test": "test_dependency_invalidation",
+      "module": "RepairTests",
       "status": "ok"
     },
     {
-      "test": "test_repeated_defect_escalation_and_limits (test_repair.RepairTests.test_repeated_defect_escalation_and_limits)",
+      "test": "test_repeated_defect_escalation_and_limits",
+      "module": "RepairTests",
       "status": "ok"
     },
     {
-      "test": "test_catalogue_cheapest_feasible_rejects_cheaper_infeasible (test_scheduling.SchedulingTests.test_catalogue_cheapest_feasible_rejects_cheaper_infeasible)",
+      "test": "test_controller_connected_and_deliverable_verified",
+      "module": "RuntimeTests",
       "status": "ok"
     },
     {
-      "test": "test_combination_exhaustive_equivalence (test_scheduling.SchedulingTests.test_combination_exhaustive_equivalence)",
+      "test": "test_premature_completion_rejected_then_repaired",
+      "module": "RuntimeTests",
       "status": "ok"
     },
     {
-      "test": "test_quantity_rollup (test_scheduling.SchedulingTests.test_quantity_rollup)",
+      "test": "test_reserve_window_wraps_up_without_tools",
+      "module": "RuntimeTests",
       "status": "ok"
     },
     {
-      "test": "test_resource_replay_and_shared_conflict (test_scheduling.SchedulingTests.test_resource_replay_and_shared_conflict)",
+      "test": "test_runtime_cancel_returns_cached_summary_and_preserves_file",
+      "module": "RuntimeTests",
       "status": "ok"
     },
     {
-      "test": "test_no_sensitive_or_plan_files_tracked (test_t01_isolation.T01IsolationTests.test_no_sensitive_or_plan_files_tracked)",
+      "test": "test_runtime_mcp_discovery_and_tool_invocation",
+      "module": "RuntimeTests",
       "status": "ok"
     },
     {
-      "test": "test_pinned_record_and_model_declaration (test_t01_isolation.T01IsolationTests.test_pinned_record_and_model_declaration)",
+      "test": "test_short_deadline_adaptive_reserve_keeps_tools_available",
+      "module": "RuntimeTests",
       "status": "ok"
     },
     {
-      "test": "test_plan_ignored (test_t01_isolation.T01IsolationTests.test_plan_ignored)",
+      "test": "test_unrepaired_completion_is_never_claimed_verified",
+      "module": "RuntimeTests",
       "status": "ok"
     },
     {
-      "test": "test_requirements_pinned (test_t01_isolation.T01IsolationTests.test_requirements_pinned)",
+      "test": "test_catalogue_cheapest_feasible_rejects_cheaper_infeasible",
+      "module": "SchedulingTests",
+      "status": "ok"
+    },
+    {
+      "test": "test_combination_exhaustive_equivalence",
+      "module": "SchedulingTests",
+      "status": "ok"
+    },
+    {
+      "test": "test_quantity_rollup",
+      "module": "SchedulingTests",
+      "status": "ok"
+    },
+    {
+      "test": "test_resource_replay_and_shared_conflict",
+      "module": "SchedulingTests",
+      "status": "ok"
+    },
+    {
+      "test": "test_no_sensitive_or_plan_files_tracked",
+      "module": "T01IsolationTests",
+      "status": "ok"
+    },
+    {
+      "test": "test_pinned_record_and_model_declaration",
+      "module": "T01IsolationTests",
+      "status": "ok"
+    },
+    {
+      "test": "test_plan_ignored",
+      "module": "T01IsolationTests",
+      "status": "ok"
+    },
+    {
+      "test": "test_requirements_pinned",
+      "module": "T01IsolationTests",
       "status": "ok"
     }
   ]

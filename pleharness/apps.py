@@ -189,6 +189,7 @@ class MCPClient:
         return result
 
 
+
 def _result_text(result: dict) -> str:
     parts = []
     for item in (result.get("content") or []):
@@ -270,3 +271,31 @@ class AppTransaction:
         else:
             self.policy.mark_unknown(receipt, _result_text(result)[:120] or "postcondition not observed")
         return receipt
+
+    def tool_specs(self) -> list[dict]:
+        """Returns discovered tool definitions (name, description, inputSchema)."""
+        return [dict(v) for v in self._tools.values()]
+
+    async def invoke(self, tool: str, arguments: dict) -> str:
+        """Invokes any advertised MCP tool with receipt tracking; returns text result."""
+        self.policy.require_tool(tool)
+        intent = f"mcp:{tool}"
+        target = str(arguments.get("target") or arguments.get("id") or arguments.get("name") or "app")
+        receipt = self.policy.plan(
+            intent=intent, target=target, operation=tool,
+            precondition="advertised MCP tool call requested",
+            postcondition="tool call returned without error",
+            payload=arguments,
+        )
+        self.policy.mark_pending(receipt)
+        try:
+            result = await self.client.call_tool(tool, arguments)
+        except MCPToolError as exc:
+            self.policy.mark_failed(receipt, str(exc)[:120])
+            raise
+        except Exception as exc:
+            self.policy.mark_unknown(receipt, f"{type(exc).__name__}")
+            raise
+        text = _result_text(result)
+        self.policy.confirm(receipt, (text or "ok")[:120])
+        return text

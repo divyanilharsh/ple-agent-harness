@@ -34,20 +34,171 @@ def media_type_for(path: str) -> str:
     return _MEDIA_BY_EXT.get(PurePosixPath(path).suffix.lower(), "application/octet-stream")
 
 
+
+_EXTENSIONS = r"(?:csv|json|md|xlsx|xls|docx|doc|pdf|zip|dxf|ifc|txt|py|pptx|png|eml)"
+_DELIVERABLE_EXTS = {"csv", "json", "md", "xlsx", "xls", "docx", "doc", "pdf", "zip", "dxf", "ifc", "txt", "py", "pptx"}
+
+_ABS_PATH_RE = re.compile(r"(?<![\w./-])(/(?:[A-Za-z0-9_.-]+/)*[A-Za-z0-9_.-]+\.(?:" + _EXTENSIONS + r"))(?![\w])")
+_REL_PATH_RE = re.compile(r"(?<![\w./-])((?:[A-Za-z0-9_.-]+/)+[A-Za-z0-9_.-]+\.(?:" + _EXTENSIONS + r"))(?![\w])")
+_BARE_FILE_RE = re.compile(r"(?<![\w./-])([A-Za-z0-9_][A-Za-z0-9_.-]*\.(?:" + _EXTENSIONS + r"))(?![\w])")
+_OUTPUT_WORDS = (
+    "write", "writes", "written", "save", "saved", "saving", "deliver", "deliverable",
+    "output", "submit", "submission", "return your work", "return the", "produce",
+    "hand back", "hand in", "package", "final file", "expected output", "put it",
+    "store it", "as `", "named", "named `", "is `", "reviewed when you finish",
+    "generates", "generate", "create", "creates", "emit", "report at", "saved as",
+)
+_INPUT_WORDS = (
+    "read ", "inputs", "input", "given", "provided", "attached", "template",
+    "under `input", "in `input", "review ", "against ", "source", "use the",
+    "from `", "from the", "starting files", "in the input",
+)
+
+
+def _classify_context(prefix: str, path: str, instruction: str) -> str | None:
+    """Returns 'output', 'input' or None for a candidate path."""
+    lowp = path.lower()
+    pre = prefix.lower()
+    # direct structural signals
+    if "/output/" in lowp or lowp.startswith("output/") or lowp in ("output/", "/output/"):
+        return "output"
+    if "/input/" in lowp or "/templates/" in lowp or "/tests/" in lowp:
+        return "input"
+    # nearest keyword wins
+    best_out = max((pre.rfind(k) for k in _OUTPUT_WORDS), default=-1)
+    best_in = max((pre.rfind(k) for k in _INPUT_WORDS), default=-1)
+    if best_out > best_in and best_out >= 0:
+        return "output"
+    if best_in > best_out and best_in >= 0:
+        return "input"
+    # table/bullet listings of deliverable files in tasks that explicitly discuss outputs
+    line_start = instruction.rfind("\n", 0, max(0, len(instruction) - 1))
+    line = instruction.splitlines()
+    # find candidate line via context not needed; conservative fallback:
+    if best_out == -1 and best_in == -1:
+        ext = PurePosixPath(lowp).suffix.lstrip(".")
+        if ext in {"docx", "xlsx", "zip", "ifc", "dxf"} and ("output" in instruction.lower() or "deliverable" in instruction.lower()):
+            return "output"
+    return None
+
+
+def extract_deliverables(instruction: str, workdir: str) -> list[dict]:
+    """Extracts deterministic deliverable checks from task instruction text.
+
+    Returns list of dicts: {path, kind: file|dir, media_type, basename, search_roots}.
+    Bare filenames are kept searchable under the workspace root.
+    """
+    text = instruction or ""
+    text = text.replace("\r\n", "\n").replace("\r", "\n")
+    found: dict[str, dict] = {}
+
+    def add_path(raw: str, kind: str = "file") -> None:
+        raw = raw.strip().strip("`\"'()[].,;:")
+        if not raw:
+            return
+        if kind == "file":
+            suffix = PurePosixPath(raw).suffix.lower()
+            if suffix.lstrip(".") not in _DELIVERABLE_EXTS:
+                return
+        is_abs = raw.startswith("/")
+        has_slash = "/" in raw
+        if kind == "file" and not is_abs and not has_slash:
+            key = "basename:" + raw
+            found[key] = {"path": raw, "kind": "file", "basename": raw,
+                          "media_type": media_type_for(raw), "relative": True, "bare": True}
+            return
+        norm = raw if is_abs else (f"{workdir.rstrip('/')}/{raw.lstrip('./')}" if workdir else raw)
+        if norm not in found:
+            found[norm] = {"path": norm, "kind": kind, "basename": PurePosixPath(norm).name,
+                           "media_type": media_type_for(norm) if kind == "file" else "inode/directory",
+                           "relative": not is_abs, "bare": False}
+
+    # Scan each line for path candidates with local context inside the line + previous line.
+    lines = text.splitlines()
+    for li, line in enumerate(lines):
+        ctx_base = ((lines[li - 1] if li > 0 else "") + "\n")
+        matches: list[tuple[int, int, str, str]] = []
+        for m in _ABS_PATH_RE.finditer(line):
+            matches.append((m.start(), m.end(), m.group(1), "file"))
+        for m in _REL_PATH_RE.finditer(line):
+            # avoid re-matching tail of absolute path
+            if m.start() > 0 and line[m.start() - 1] == "/":
+                continue
+            matches.append((m.start(), m.end(), m.group(1), "file"))
+        for m in _BARE_FILE_RE.finditer(line):
+            # skip if part of a longer path
+            if m.start() > 0 and line[m.start() - 1] in "/._-":
+                continue
+            matches.append((m.start(), m.end(), m.group(1), "file"))
+        # directory deliverables like output/ or specs/ mentioned as destinations
+        for m in re.finditer(r"(?<![\w/.-])((?:[A-Za-z0-9_.-]+/)+)(?![\w/])", line):
+            raw = m.group(1)
+            if raw.lower() in ("output/", "specs/") or raw.rstrip("/").lower() == "output":
+                matches.append((m.start(), m.end(), raw, "dir"))
+        seen_spans = set()
+        for start, end, raw, kind in sorted(matches, key=lambda x: x[0]):
+            if (start, end) in seen_spans:
+                continue
+            seen_spans.add((start, end))
+            if kind == "file" and not raw.lower().endswith("." + PurePosixPath(raw).suffix.lstrip(".").lower()):
+                continue
+            # context: 140 chars before and the line itself
+            prefix = line[max(0, start - 140):start]
+            if ctx_base.strip() and not prefix.strip():
+                prefix = ctx_base + prefix
+            cls = "output" if kind == "dir" else _classify_context(prefix, raw, line)
+            if kind == "dir":
+                # only explicit output-like destination dirs
+                if raw.lower() in ("output/", "specs/"):
+                    norm = f"{workdir.rstrip('/')}/{raw}" if workdir else raw
+                    # `specs/` only counts when paired with a zip in an instruction; keep dir check soft
+                    if raw.lower() == "output/":
+                        add_path(norm, "dir")
+                continue
+            if cls == "output":
+                add_path(raw, "file")
+
+    # Prefer explicit archive deliverable: drop files that are likely members inside that archive
+    items = list(found.values())
+    zips = [d for d in items if d["kind"] == "file" and d["media_type"] == "application/zip"]
+    if zips:
+        out = []
+        znames = {d["basename"].lower() for d in zips}
+        for d in zips:
+            out.append(d)
+        # keep any explicit docx/pdf/md outside zip only if absolute under /filesystem or /app/files and not typical zip member
+        for d in items:
+            if d in zips:
+                continue
+            if d["kind"] == "dir":
+                continue
+            if d["relative"] and d["media_type"] in ("text/csv", "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+                                                     "application/dxf", "application/pdf", "text/markdown"):
+                continue
+            if d["basename"].lower() not in znames:
+                # keep separate explicit file only when instruction clearly separately saves it
+                if not d["bare"]:
+                    out.append(d)
+        items = out
+    return items
+
+
 def parse_task_contract(instruction: str, workdir: str, limits: dict | None = None,
                         root_handles: dict[str, str] | None = None) -> TaskContract:
-    """Extracts a minimal typed contract from a task instruction.
-
-    For M1 this uses deterministic patterns for explicit output paths and
-    prohibitions; M2/M3 extend it with format/template/action extraction.
-    """
+    """Extracts a typed contract including deterministic deliverable checks."""
     text = instruction or ""
     output_paths: list[str] = []
     input_paths: list[str] = []
+    deliverables = extract_deliverables(text, workdir)
+    for d in deliverables:
+        if d["kind"] == "file" and d["path"] not in output_paths:
+            output_paths.append(d["path"])
     for m in _PATH_RE.finditer(text):
         p = m.group(1)
         if not p.startswith("/") and workdir:
             p = str(PurePosixPath(workdir) / p)
+        if p in output_paths:
+            continue
         prefix = text[max(0, m.start() - 70):m.start()].lower()
         is_output = any(k in prefix for k in (
             "write", "save", "saved as", "deliver", "output", "return your work",
@@ -55,15 +206,11 @@ def parse_task_contract(instruction: str, workdir: str, limits: dict | None = No
         is_input = any(k in prefix for k in (
             "read ", "from ", "input", "source", "review ", "open "))
         if is_output and not is_input:
-            target = output_paths
-        elif is_input and not is_output:
-            target = input_paths
+            if p not in output_paths:
+                output_paths.append(p)
         else:
-            target = output_paths if p.lower().endswith(
-                (".csv", ".xlsx", ".docx", ".pdf", ".zip", ".dxf", ".ifc", ".md")) else input_paths
-        if p not in target:
-            target.append(p)
-    deliverables = [{"path": p, "media_type": media_type_for(p)} for p in output_paths]
+            if p not in input_paths:
+                input_paths.append(p)
     prohibited: list[str] = []
     for phrase in ("web search", "external services", "hosted tools", "train", "fine-tune"):
         if phrase in text.lower():

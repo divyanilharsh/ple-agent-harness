@@ -55,6 +55,48 @@ class ModelGateway:
                 out[i] = {**m, "cache_control": {"type": "ephemeral"}}
         return out
 
+    async def complete_message(self, messages: list[dict], *, tools: list[dict] | None = None,
+                               tool_choice: str = "auto",
+                               timeout: float | None = None,
+                               max_completion_tokens: int | None = None) -> tuple[Any, str]:
+        """Calls the declared model once and returns (message, finish_reason).
+
+        Usage is reported through the attached bridge. Transient 429/5xx/network
+        errors retry with capped backoff; 400s raise immediately for caller recover.
+        """
+        import random
+        waits = [5, 15, 30]
+        last_exc: Exception | None = None
+        for attempt in range(len(waits) + 1):
+            try:
+                kwargs = dict(
+                    model=self.model, messages=self._marked(messages),
+                    tools=tools or None,
+                    tool_choice=(tool_choice if tools else None),
+                    reasoning_effort=self.effort,
+                    max_completion_tokens=max_completion_tokens or self.max_output_tokens,
+                )
+                coro = self.client.chat.completions.create(**kwargs)
+                reply = await (asyncio.wait_for(coro, timeout) if timeout else coro)
+                if reply.usage and self.bridge is not None:
+                    details = getattr(reply.usage, "prompt_tokens_details", None)
+                    cached = getattr(details, "cached_tokens", 0) or 0
+                    await self.bridge.usage(self.model, reply.usage.prompt_tokens,
+                                            reply.usage.completion_tokens, cached)
+                choice = reply.choices[0]
+                return choice.message, (choice.finish_reason or "")
+            except self._openai.APIError as exc:
+                last_exc = exc
+                status = getattr(exc, "status_code", None)
+                if attempt >= len(waits) or not (
+                        status is None or status in (408, 409, 429) or status >= 500):
+                    raise
+                await asyncio.sleep(min(waits[attempt] + random.random(),
+                                        max(1.0, timeout or 1e9)))
+        if last_exc:
+            raise last_exc
+        raise ModelError("unreachable")
+
     async def complete(self, messages: list[dict], *, tools: list[dict] | None = None,
                        response_format: dict | None = None,
                        timeout: float | None = None) -> dict:
