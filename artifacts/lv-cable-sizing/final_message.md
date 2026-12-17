@@ -1,0 +1,12 @@
+I have assembled the complete five-file submission package at `/filesystem/electrical__lv_cable_sizing__blind/output/submission.zip` (under 100 KB, five top-level files).
+
+**Contents:**
+- **wire_schedule.csv** — 32 circuit rows, 27 columns in the required order; computed lengths from plan polylines + EDS-26 4.2.4 (riser rise + 8 ft each end, rounded up), Nher-McGrath duct ampacities, tray free-air with solar, raceway 90 °C heat-balance with ambient correction and termination temperature limits, voltage-drop chains from the T-1 secondary lugs (feeder ≤3 %, branch ≤3 %, total ≤5 %), EGCs per Table 250.122 with 250.122(B) circular-mil upsizing, reference raceway trade sizes, and governing constraints.
+- **E-621_wire_schedule.dxf** — title block naming project P-4210 and sheet E-621, abbreviation list, header and one TEXT line per circuit in the same column order.
+- **calc_book.xlsx** — exactly `front_sheet` (all 17 required parameters plus supporting ones), `duct_assignment` (SE-1 → D1–D6, F-10 → D7–D8, F-05 → E1–E3) and `cost_ledger` (material/labour per line, 6 % campus quantity break line, `Total` row = 190,518.01 USD = `total_usd`).
+- **design_basis.md** — opens with the required JSON block (NFPA 70 2023 / IBC 2024 adopted by UFC 1-200-01, most-restrictive precedence, environment 42/46/27.446 °C, 0.60 K·m/W, 1030 W/m², start point T-1 lugs, transformer_reset false, feeder chain percentages, cost breakdown, duct assignment, mutual heating rise 26.74 K), followed by the narrative on codes, environment provenance, VD budget allocation (18 branch circuits inherit upstream), service-entrance sizing to the 2000 A main bus, duct assignment, material and standardisation (5 larger sizes), and the ledger.
+- **constraint_register.xlsx** — 129 single-requirement rows with the exact required header columns, citing only data-room documents as governing (EDS-26 Rev 4, UFCs, specs, schedules, GEO-4210-T, M-501-C, G-001, price list / price book), with the superseded documents named only as not governing.
+
+Key results: SE-1 = 6 × 600 kcmil Cu (D1–D6, 2000 A main bus, 397.5 A/set NM), F-10 = 2 × 500 kcmil Al (D7–D8), F-05 = 3 × 400 kcmil Cu (E1–E3); tray F-04/F-12/F-08/F-13 = 4/0 Al; standardised sizes > #1 AWG = 4/0, 300, 400, 500, 600 kcmil (5); maximum cumulative voltage drop 4.98 %; total installed cost **190,518 USD** (incl. 6 % quantity break).
+
+Verified deliverables: /filesystem/electrical__lv_cable_sizing__blind/output/submission.zip (/filesystem/electrical__lv_cable_sizing__blind/output/submission.zip)

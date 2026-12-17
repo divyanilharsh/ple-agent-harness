@@ -1,0 +1,17 @@
+Both deliverables are complete and verified. Work package #47 is on the DER Program Backlog Review project (total now 11), and the letter is saved at /filesystem/Halbray_Backfeed_Reply.docx.
+
+**Deliverables**
+
+1. **/filesystem/Halbray_Backfeed_Reply.docx** — a 3-page Word letter, dated 07/14/2025, from S. Rennick, Commissioning Coordinator, DER Program Office, to Imogen Strathe (Halbray Community Solar LP), replying to her 07/09/2025 request for pre-PTO backfeed of Halbray Field Solar Site 3 (PXA-2024-0002, feeder ALN-159) on 07/29/2025.
+
+   **Answer given:** we cannot confirm 07/29/2025 yet — one thing on the record stands in the way.
+
+   **What stands in it and on what it rests:** Kelloway Township Electrical Permit EP-25-0418 (issued 05/12/2025 to Tamsworth Electrical Constructors Inc., Lic. #EC-11847; 2023 NEC per Township Ordinance 2024-03) states without qualification that *"No permitted work shall be energized before final approval."* The backfeed would energize permitted work — step-up transformer T-1, primary switch PSW-1, switchboard CSB-1 and feeders C-1 to C-4 — putting 13.2 kV on T-1 and 800 V on the collection system. The prohibition is not limited to parallel operation and is not cured by the inverters being held off. As of 07/14/2025 there is no final approval on record; the final inspection is booked for 07/24/2025.
+
+   **What has to happen, and by whom:** (1) Kelloway Township (G. Telford, Electrical Inspector) must pass the 07/24/2025 final inspection and issue final approval under EP-25-0418 — the permit holder, Tamsworth, books it; (2) Halbray must send the certificate of final approval to der.program@alleniom.com by close of business 07/24/2025; (3) Distribution Operations must issue the backfeed switching order for 07/29/2025, conditional on that approval being on the record. Only three business days (07/24 remainder, 07/25, 07/28) separate the inspection from the requested date.
+
+   **Basis set out for her:** the ISA pre-PTO backfeed term (written request — hers qualifies; inverters stay disabled; Distribution Operations switches under its own switching order); what is already complete per Commissioning Checklist CX-HB-03 (ISA executed 11/18/2024; RTU accepted 07/02/2025; recloser settings and coordination study issued 06/16/2025; recloser SAT items 1–7 accepted 07/07/2025; revenue meter RM-0002 set 07/08/2025; NG-XT-225 and NG-XT-125 inverters in the body of CEL-2025-Q2; active queue status, no hold, no withdrawal notice, no open work-order balance). It states that the matters under separate review elsewhere (RTU/recloser acceptance, settings and coordination study, switching, queue position, system impact study) are not treated as open items, and that this is not permission to operate — witness-test disposition, live SOC telemetry (TCS-02 §5) and the Township's final approval remain PTO conditions.
+
+2. **OpenProject work package #47** (project: DER Program Backlog Review, id 3) — "Halbray Field Solar Site 3 (PXA-2024-0002) — clear the pre-PTO backfeed request for 07/29/2025", Task, High priority, assigned to S. Rennick, start 07/14/2025, due 07/29/2025. The description lists the three things Halbray/the Township/Distribution Operations must settle before the backfeed, the permit basis and the business-day arithmetic, what is already in place, what is out of scope, and the reminder that backfeed is not PTO.
+
+Verified deliverables: /filesystem/Halbray_Backfeed_Reply.docx (/filesystem/Halbray_Backfeed_Reply.docx)

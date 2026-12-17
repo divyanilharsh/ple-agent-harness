@@ -1,0 +1,14 @@
+The deliverable is complete and verified. 
+
+**Deliverable:** `/filesystem/CFDME-2025-041_transient_solve_disposition_revA.docx` — a Word technical note on The CFD ME letterhead (rev A, dated 10/10/2025, 13 pages, SI with units on every value), with the reviewer and stamp block and the firm stamp-boundary language ("CFD thermal analysis only. Fire-resistance rating certified separately by others.").
+
+**What it says, in short:**
+
+- **Residual plateau:** the required Cetegen–Ahmed puffing frequency is 0.87 Hz (period 1.15 s); attempt 3 showed the same 0.87 Hz / 1.15 s plateau (Ux initial residual 3–8 × 10⁻⁴, iter 400–800) — a 0.41 % match. It is the plume's own puffing, not a convergence defect.
+- **Steady solution:** none exists (rev 4 §4). The delivered setup is non-conforming on ten counts, the governing one being the steady RANS (rhoSimpleFoam / k-epsilon) substitution for the fireFoam LES stack, with a non-reacting, non-radiating, adiabatic closure inherited from the high-altitude Dry Wash case (rev 4 §§3, 5–7).
+- **Authorised run:** transient fireFoam LES per the firm reference dictionary — endTime 31.36 s, writeInterval 0.0400 s, adjustTimeStep yes, maxCo 0.9, maxDeltaT 0.01 s, adjustableRunTime, writePrecision 8 — set entry-by-entry against the delivered controlDict (9 entries differ: startFrom, endTime, deltaT, adjustTimeStep, maxCo, maxDeltaT, writeControl, writeInterval, writePrecision).
+- **Mesh / verification:** attempt 3 ran on the production 11,214,862-cell mesh (five cellZones incl. wall and ties); the three-grid study (D*/dx = 7.52, Pope 84 %) is fluid-only and does not cover the wall regions, time-step/statistical convergence, or a transient run on the production mesh. Geometry revC, the mesh, the 30.1 MW / D* = 3.76 m source, the atmBoundaryLayer inlet (Uref 8.0 m/s, Zref 6.1 m, z0 0.03 m, flowDir 240°) and probe placement carry forward.
+- **Cost:** 4 h 30 min solver wall clock for one case; 27 h 03 min for the six-case matrix, on the Falk linear-in-simulated-time basis. The basis cannot be met for the authorised run on its grid-identity, run-of-record and core-count conditions (fine-grid study is 96 cores / 60 m fluid-only vs 64 cores / production mesh), so the figure is a planning-level proxy only; the 2.2 × 10⁻³ s mean step and Courant 0.47/0.90 imply ~14,250 steps and no Courant margin.
+- **Attempt 3:** consumed 6 h 41 min (424.3 CPU-hours, 0 s simulated) — 1.48× one authorised case, 24.7 % of the full matrix. Usable downstream: probe placement, inlet definition, the non-stationarity evidence, and the mesh it exercised — no field, no verification credit.
+
+Verified deliverables: /filesystem/CFDME-2025-041_transient_solve_disposition_revA.docx (/filesystem/CFDME-2025-041_transient_solve_disposition_revA.docx)

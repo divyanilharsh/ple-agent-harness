@@ -1,0 +1,14 @@
+The deliverable is in place. Let me summarize.
+
+**Deliverable:** `/filesystem/Thelbridge_Verification_Memo_Item048_BlockB.docx` — the Item 048 verification memorandum built on the Thelbridge house template (template sections 1–5 and sign-off kept; header fields, body text, register response and signature completed; 6 pages when rendered).
+
+**What it says (key results):**
+
+- **Addressed to Rachel Marlbeck**, from Adrian Vance, dated 07/20/2026, on Register Item 048 — Block B plant-room shoring, Kesterline Submittal 31-SH-B Rev.1 as supplemented by Rev.2 (KE-L-2026-0713).
+- **Basis:** Spec 31 50 00 Art. 3.1.B (delegated design), DBM CB-DBM-001 Rev.2 §3 and §6.2 (FS 1.5 base heave), GIR KGI-2024-0417 Rev.2 §6.3/§7/§8.2 (incl. differential head item 3)/§9.4/§9.6, Spec 31 20 00 Art. 3.6 tolerances; plus the 19-round monitoring record to 06/28/2026 and KGI-FO-2026-0528.
+- **Findings (10, with working):** the groundwater basis is confirmed and the Rev.1 dry assumption properly withdrawn; R2.2 base heave reproduces (FS 1.60 at 726.5) but is only conditional — FS 0.58 at the logged 738.0; R2.3 loading reproduces (19,609 lb/ft; 237,276 ft-lb/ft); **R2.4 toe embedment not accepted** — Su 1,400 psf is not the GIR value (900–1,100 psf; FS 0.81 at 1,100 psf) and the GIR §8.2(3) differential-head check is absent; **R2.5 anchor bond not accepted** — the 49-ft anchor geometry puts the bond zone El. 736.9–728.7 wholly in CL clay, not in the dense sand and gravel for which the 20 psi bond stress is stated; R2.6 flexure passes but the 62.4 kip-ft/ft moment is low (recomputed ≈72.8; FS 1.66), R2.7 acceptable; Rev.1 §8 was not re-run on the revised load and §13.1 item 2 still cites the Block A-only 31-DW-A.
+- **Effect on permanent Block B work (Finding 9):** the pit lies under the completed mat (cast 01/12/2026) and its soil support would be removed; the required 11.5-ft confined-head drawdown is a virgin-consolidation increment of about 4–5 in on the clay against the 1.0 in / 0.5 in tolerance, with added downdrag on the 48 piles; temporary uplift relief only.
+- **Before start (Finding 10):** sealed Rev.3 from Kesterline addressing the above; a separate sealed Block B dewatering design from Rowan Bay (31-DW-A Art. 1.2); Contractor to prove the ≤726.5 head over the 72-hour hold and proof-test anchors; EOR to confirm the permanent works.
+- **Disposition:** **NOT VERIFIED, Status Open** (not closed); the 08/10/2026 excavation start is **not released** and must be re-sequenced. The register response text to record under A. Vance (07/20/2026) is set out in the memo, together with the field values (Response by A. Vance; 07/20/2026; Open; no verification date).
+
+Verified deliverables: /filesystem/Thelbridge_Verification_Memo_Item048_BlockB.docx (/filesystem/Thelbridge_Verification_Memo_Item048_BlockB.docx)
