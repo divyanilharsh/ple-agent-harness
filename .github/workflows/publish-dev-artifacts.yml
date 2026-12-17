@@ -1,0 +1,49 @@
+name: Publish Dev Artifacts
+
+on:
+  workflow_dispatch:
+    inputs:
+      run_id:
+        description: "Workflow run id whose ple-full-* artifacts to collect"
+        required: true
+
+permissions:
+  contents: write
+  actions: read
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Download all task artifacts from run
+        uses: actions/download-artifact@v4
+        with:
+          pattern: ple-full-*
+          path: collected
+          merge-multiple: true
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          run-id: ${{ inputs.run_id }}
+
+      - name: Assemble artifacts directory
+        run: |
+          find collected -maxdepth 3 -type d | head -20
+          mkdir -p artifacts
+          if [ -d collected/my-harness/artifacts ]; then
+            cp -R collected/my-harness/artifacts/. artifacts/
+          fi
+          ls -la artifacts | head -40
+          find artifacts -type f | wc -l
+
+      - name: Commit and push artifacts
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -f artifacts
+          if git diff --cached --quiet; then
+            echo "no artifact changes to commit"
+          else
+            git commit -m "Add full 29-task dev artifacts from cloud run ${{ inputs.run_id }}"
+            git push
+          fi
