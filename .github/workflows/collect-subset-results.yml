@@ -1,0 +1,84 @@
+name: Collect Subset Results
+
+on:
+  workflow_dispatch:
+    inputs:
+      run_id:
+        description: "Workflow run id to collect artifacts from"
+        required: true
+      pattern:
+        description: "Artifact name pattern"
+        required: true
+      out_file:
+        description: "Repo-relative JSON path to write"
+        required: false
+        default: "docs/subset-results.json"
+
+permissions:
+  contents: write
+  actions: read
+
+jobs:
+  collect:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Download subset artifacts
+        uses: actions/download-artifact@v4
+        with:
+          pattern: ${{ inputs.pattern }}
+          path: collected
+          merge-multiple: true
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          run-id: ${{ inputs.run_id }}
+
+      - name: Extract results summary
+        run: |
+          find collected -maxdepth 5 -name results.json | head -20
+          python3 - <<'PY'
+          import json, pathlib, time
+          rows = {}
+          for f in sorted(pathlib.Path("collected").rglob("results.json")):
+              try:
+                  d = json.loads(f.read_text())
+              except Exception:
+                  continue
+              sub = d.get("submission")
+              model = d.get("model")
+              judge = d.get("judge_model")
+              for t in d.get("tasks", []):
+                  tid = t.get("id")
+                  if not tid:
+                      continue
+                  prev = rows.get(tid)
+                  if prev is None or (t.get("measured") and not prev.get("measured")) or \
+                     ((t.get("score") or 0) > (prev.get("score") or 0)):
+                      t = dict(t)
+                      t.update({"submission": sub, "model": model, "judge_model": judge, "date": d.get("date")})
+                      rows[tid] = t
+          tasks = [rows[k] for k in sorted(rows)]
+          out = {
+              "generated_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
+              "source_run": "https://github.com/divyanilharsh/ple-agent-harness/actions/runs/${{ inputs.run_id }}",
+              "task_count": len(tasks),
+              "mean_score": round(sum(float(t.get("score") or 0) for t in tasks) / len(tasks), 6) if tasks else 0.0,
+              "tasks": tasks,
+          }
+          p = pathlib.Path("${{ inputs.out_file }}")
+          p.parent.mkdir(parents=True, exist_ok=True)
+          p.write_text(json.dumps(out, indent=2))
+          print("wrote", p, "tasks", len(tasks), "mean", out["mean_score"])
+          PY
+
+      - name: Commit results
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -f "${{ inputs.out_file }}"
+          if git diff --cached --quiet; then
+            echo "no changes"
+          else
+            git commit -m "Collect subset results from run ${{ inputs.run_id }}"
+            git push
+          fi
