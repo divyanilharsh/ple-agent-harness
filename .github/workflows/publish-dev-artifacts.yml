@@ -35,12 +35,40 @@ jobs:
           fi
           ls -la artifacts | head -40
           find artifacts -type f | wc -l
+          python3 - <<'PY'
+          import json, pathlib
+          rows = []
+          for f in sorted(pathlib.Path("collected/ple/runs").rglob("results.json")):
+              try:
+                  d = json.loads(f.read_text())
+              except Exception:
+                  continue
+              for t in d.get("tasks", []):
+                  t["_batch_file"] = str(f)
+                  rows.append(t)
+          # dedupe by task id preferring measured/scored entries
+          by = {}
+          for t in rows:
+              tid = t.get("id")
+              if not tid: continue
+              if tid not in by or (t.get("score") or 0) > (by[tid].get("score") or 0):
+                  by[tid] = t
+          summary = {
+              "task_count": len(by),
+              "mean_score": round(sum(float(t.get("score") or 0) for t in by.values()) / 29, 6),
+              "tasks": [by[k] for k in sorted(by)],
+          }
+          out = pathlib.Path("docs/full-run-results.json")
+          out.parent.mkdir(parents=True, exist_ok=True)
+          out.write_text(json.dumps(summary, indent=2))
+          print("summary tasks:", len(by), "mean:", summary["mean_score"])
+          PY
 
       - name: Commit and push artifacts
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -f artifacts
+          git add -f artifacts docs/full-run-results.json
           if git diff --cached --quiet; then
             echo "no artifact changes to commit"
           else
