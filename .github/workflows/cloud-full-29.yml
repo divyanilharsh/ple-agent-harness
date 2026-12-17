@@ -134,13 +134,10 @@ jobs:
           from pathlib import Path
           p = Path("ple/eval/run.py")
           s = p.read_text()
-          old = """        allow_patterns=[f"tasks/{t}/**" for t in ids],
-    )"""
-          new = """        allow_patterns=[f"tasks/{t}/**" for t in ids],
-        max_workers=2,
-    )"""
-          if old in s:
-              p.write_text(s.replace(old, new))
+          needle = "        allow_patterns=[f\"tasks/{t}/**\" for t in ids],\n    )"
+          repl = "        allow_patterns=[f\"tasks/{t}/**\" for t in ids],\n        max_workers=2,\n    )"
+          if needle in s:
+              p.write_text(s.replace(needle, repl))
               print("patched snapshot_download max_workers=2")
           else:
               print("WARNING: downloader patch target not found")
