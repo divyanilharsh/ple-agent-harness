@@ -1,0 +1,122 @@
+name: PLE Cloud Benchmark
+
+on:
+  workflow_dispatch:
+    inputs:
+      task:
+        description: "Dev task id for pilot run (ignored when full=true)"
+        required: false
+        default: "data-center-site-model"
+      full:
+        description: "Run all 29 public dev tasks (long, free public-runner minutes)"
+        required: false
+        type: boolean
+        default: false
+      skip_kit_check:
+        description: "Skip kit check and go straight to eval pilot"
+        required: false
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  offline-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Run offline verification suite
+        run: python -m unittest discover -s tests -p 'test_*.py' -v
+
+  kit-and-pilot:
+    needs: offline-tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+    steps:
+      - name: Checkout harness entry
+        uses: actions/checkout@v4
+        with:
+          path: my-harness
+
+      - name: Checkout pinned PLE kit
+        uses: actions/checkout@v4
+        with:
+          repository: google-research/ple
+          ref: 5cf736f8b6e6f28eea71cae52de0c3bedaa88fa2
+          path: ple
+
+      - name: Setup uv
+        uses: astral-sh/setup-uv@v6
+        with:
+          enable-cache: true
+
+      - name: Install Harbor and websockets
+        run: |
+          uv tool install --python 3.12 harbor==0.20.0 --with websockets
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+
+      - name: Write local env file from repository secrets
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
+        run: |
+          if [ -z "$GEMINI_API_KEY" ] || [ -z "$HF_TOKEN" ]; then
+            echo "Missing repository secrets GEMINI_API_KEY and/or HF_TOKEN"
+            exit 1
+          fi
+          mkdir -p "$RUNNER_TEMP/ple-env"
+          cat > "$RUNNER_TEMP/ple-env/local.env" <<EOF
+          GEMINI_API_KEY=$GEMINI_API_KEY
+          HF_TOKEN=$HF_TOKEN
+          JUDGE_BASE_URL=https://generativelanguage.googleapis.com/v1beta/openai/
+          JUDGE_API_KEY=$GEMINI_API_KEY
+          JUDGE_MODEL=gemini-4-argon
+          EOF
+          chmod 600 "$RUNNER_TEMP/ple-env/local.env"
+
+      - name: Switch model_api to local personal Gemini provider (CI only)
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          p = Path("my-harness/submission.yaml")
+          s = p.read_text()
+          p.write_text(s.replace("model_api: google-cloud/gemini-4-argon", "model_api: gemini/gemini-4-argon"))
+          print("local model_api:", [l for l in p.read_text().splitlines() if l.startswith("model_api:")][0])
+          PY
+
+      - name: Kit check (build, model, listen, smoke, cancel)
+        if: ${{ !inputs.skip_kit_check }}
+        run: |
+          cd ple
+          uv run python -m kit check ../my-harness \
+            --env-file "$RUNNER_TEMP/ple-env/local.env" \
+            --cancel-test --rebuild
+
+      - name: Dev-set pilot or full benchmark
+        run: |
+          cd ple
+          if [ "${{ inputs.full }}" = "true" ]; then
+            uv run python eval/run.py ../my-harness \
+              --env-file "$RUNNER_TEMP/ple-env/local.env" \
+              --out runs/cloud-full
+          else
+            uv run python eval/run.py ../my-harness \
+              --env-file "$RUNNER_TEMP/ple-env/local.env" \
+              --tasks "${{ inputs.task }}" \
+              --out runs/cloud-pilot
+          fi
+
+      - name: Upload benchmark results and artifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ple-benchmark-results
+          path: |
+            my-harness/artifacts
+            ple/runs
+          if-no-files-found: warn
+          retention-days: 14
