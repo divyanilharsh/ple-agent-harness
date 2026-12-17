@@ -4,8 +4,12 @@ on:
   workflow_dispatch:
     inputs:
       run_id:
-        description: "Workflow run id whose ple-full-* artifacts to collect"
+        description: "Workflow run id whose artifacts to collect"
         required: true
+      pattern:
+        description: "Artifact name pattern to download"
+        required: false
+        default: "ple-full-*"
 
 permissions:
   contents: write
@@ -17,51 +21,98 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      - name: Checkout pinned PLE kit
+        uses: actions/checkout@v4
+        with:
+          repository: google-research/ple
+          ref: 5cf736f8b6e6f28eea71cae52de0c3bedaa88fa2
+          path: ple
+
+      - name: Setup uv
+        uses: astral-sh/setup-uv@v6
+
       - name: Download all task artifacts from run
         uses: actions/download-artifact@v4
         with:
-          pattern: ple-full-*
+          pattern: ${{ inputs.pattern }}
           path: collected
           merge-multiple: true
           github-token: ${{ secrets.GITHUB_TOKEN }}
           run-id: ${{ inputs.run_id }}
 
-      - name: Assemble artifacts directory
+      - name: Inspect collected layout
         run: |
-          find collected -maxdepth 3 -type d | head -20
-          mkdir -p artifacts
-          if [ -d collected/my-harness/artifacts ]; then
-            cp -R collected/my-harness/artifacts/. artifacts/
+          find collected -maxdepth 4 -type d | head -40
+          find collected -name results.json -o -name export.json | head -20
+
+      - name: Merge run artifacts with the kit (preserves/merges manifest.json)
+        run: |
+          cd ple
+          mapfile -t RUNDIRS < <(find "$GITHUB_WORKSPACE/collected" -type f -name export.json -printf '%h\n' | sort -u)
+          if [ "${#RUNDIRS[@]}" -eq 0 ]; then
+            echo "No export.json run dirs found; falling back to copying artifacts folders"
+            mkdir -p "$GITHUB_WORKSPACE/artifacts"
+            find "$GITHUB_WORKSPACE/collected" -type d -name artifacts | while read -r d; do
+              echo "copying $d"
+              cp -R "$d/." "$GITHUB_WORKSPACE/artifacts/"
+            done
+          else
+            for d in "${RUNDIRS[@]}"; do
+              echo "=== importing $d ==="
+              uv run python -m kit artifacts "$GITHUB_WORKSPACE" --from "$d" || echo "WARN: import failed for $d"
+            done
           fi
+
+      - name: Summarize results JSON
+        run: |
           ls -la artifacts | head -40
           find artifacts -type f | wc -l
           python3 - <<'PY'
-          import json, pathlib
-          rows = []
-          for f in sorted(pathlib.Path("collected/ple/runs").rglob("results.json")):
+          import json, pathlib, time
+          rows = {}
+          meta = {}
+          for f in sorted(pathlib.Path("collected").rglob("results.json")):
               try:
                   d = json.loads(f.read_text())
               except Exception:
                   continue
               for t in d.get("tasks", []):
-                  t["_batch_file"] = str(f)
-                  rows.append(t)
-          # dedupe by task id preferring measured/scored entries
-          by = {}
-          for t in rows:
-              tid = t.get("id")
-              if not tid: continue
-              if tid not in by or (t.get("score") or 0) > (by[tid].get("score") or 0):
-                  by[tid] = t
+                  tid = t.get("id")
+                  if not tid:
+                      continue
+                  prev = rows.get(tid)
+                  if prev is None or (t.get("measured") and not prev.get("measured")) or \
+                     ((t.get("score") or 0) > (prev.get("score") or 0)):
+                      rows[tid] = t
+                      meta[tid] = {
+                          "submission": d.get("submission"),
+                          "model": d.get("model"),
+                          "judge_model": d.get("judge_model"),
+                          "date": d.get("date"),
+                      }
+          total = 29
+          tasks = []
+          for k in sorted(rows):
+              t = dict(rows[k])
+              t.update(meta.get(k, {}))
+              tasks.append(t)
+          mean_all = round(sum(float(t.get("score") or 0) for t in tasks) / total, 6)
+          mean_present = round(sum(float(t.get("score") or 0) for t in tasks) / len(tasks), 6) if tasks else 0.0
           summary = {
-              "task_count": len(by),
-              "mean_score": round(sum(float(t.get("score") or 0) for t in by.values()) / 29, 6),
-              "tasks": [by[k] for k in sorted(by)],
+              "generated_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
+              "source_run": "https://github.com/divyanilharsh/ple-agent-harness/actions/runs/${{ inputs.run_id }}",
+              "model": next((t.get("model") for t in tasks if t.get("model")), None),
+              "judge_model": next((t.get("judge_model") for t in tasks if t.get("judge_model")), None),
+              "task_count": len(tasks),
+              "total_tasks": total,
+              "mean_score": mean_all,
+              "mean_score_present": mean_present,
+              "tasks": tasks,
           }
           out = pathlib.Path("docs/full-run-results.json")
           out.parent.mkdir(parents=True, exist_ok=True)
           out.write_text(json.dumps(summary, indent=2))
-          print("summary tasks:", len(by), "mean:", summary["mean_score"])
+          print("summary tasks:", len(tasks), "mean(29):", mean_all, "mean(present):", mean_present)
           PY
 
       - name: Commit and push artifacts
@@ -72,6 +123,6 @@ jobs:
           if git diff --cached --quiet; then
             echo "no artifact changes to commit"
           else
-            git commit -m "Add full 29-task dev artifacts from cloud run ${{ inputs.run_id }}"
+            git commit -m "Update dev artifacts and results from cloud run ${{ inputs.run_id }}"
             git push
           fi
