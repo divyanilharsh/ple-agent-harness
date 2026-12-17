@@ -184,6 +184,10 @@ def extract_deliverables(instruction: str, workdir: str) -> list[dict]:
         seen_base.add(key)
         deduped.append(d)
     items = deduped
+    # Tasks whose required deliverable is a solution script may also mention generated
+    # diagnostic outputs (model.ifc / reconciliation.json) that graders run the script to create.
+    if any(d["kind"] == "file" and d["basename"].lower() == "solution.py" for d in items):
+        items = [d for d in items if d["kind"] == "file" and d["basename"].lower() == "solution.py"]
     # Prefer explicit archive deliverable: drop files that are likely members inside that archive
     zips = [d for d in items if d["kind"] == "file" and d["media_type"] == "application/zip"]
     if zips:
