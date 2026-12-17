@@ -85,7 +85,7 @@
     <div class="card"><div class="kpi-label">Offline verification suite</div><div class="kpi green" id="kpi-tests">97 / 97</div><div class="muted" id="kpi-tests-sub">passed · 0 failures</div></div>
     <div class="card"><div class="kpi-label">Tickets completed</div><div class="kpi accent">19 / 19</div><div class="muted">T01–T19 · M0–M5</div></div>
     <div class="card"><div class="kpi-label">Suite runtime</div><div class="kpi" id="kpi-time">0.6 s</div><div class="muted">no network · no model · no Docker</div></div>
-    <div class="card"><div class="kpi-label">Live dev-set score</div><div class="kpi amber">PENDING</div><div class="muted">requires Docker + model proxy + judge</div></div>
+    <div class="card"><div class="kpi-label">Cloud dev-set score</div><div class="kpi accent">0.350</div><div class="muted">29/29 measured · DeepSeek local · cap 30 min</div></div>
   </div>
 
   <h2>Architecture</h2>
@@ -157,10 +157,67 @@ python -m unittest discover -s tests -p 'test_*.py' -v</pre>
           <tr><td>Tampered units/total/stale source/placeholder</td><td>rejected by independent verifier <span class="pill ok">PASS</span></td></tr>
         </tbody>
       </table>
-      <p class="muted" style="margin-top:12px">Official PLE dev-set evaluation (29 tasks, <code>eval/run.py</code>): <span class="pill pending">PENDING LIVE</span> —
-      requires a running Docker daemon, Harbor, Google-sponsored model proxy and judge credentials. No live or official score is claimed here.</p>
+      <p class="muted" style="margin-top:12px">Cloud PLE dev-set evaluation (29 tasks, <code>eval/run.py</code> via GitHub Actions): <span class="pill ok">DONE (local DeepSeek model)</span> —
+      mean <b>0.350</b> over 29 tasks (29 measured, missing = 0), dev model <code>deepseek-chat</code>, judge <code>deepseek-chat</code>. This is a local/personal-API dev score, not an official Gemini score; committed <code>submission.yaml</code> declares <code>google-cloud/gemini-4-argon</code> for Stage 2. See <a href="full-run-results.json">full-run-results.json</a>.</p>
     </div>
   </div>
+
+
+  <h2>Cloud dev benchmark — 29 tasks (DeepSeek local run)</h2>
+  <div class="grid">
+    <div class="card"><div class="kpi-label">Dev mean over 29 tasks</div><div class="kpi accent">0.350</div><div class="muted">missing = 0 · 29/29 tasks measured</div></div>
+    <div class="card"><div class="kpi-label">Full pass</div><div class="kpi green">1.000</div><div class="muted">data-center-site-model</div></div>
+    <div class="card"><div class="kpi-label">Top score</div><div class="kpi green">0.974</div><div class="muted">landscape-sheet-revision</div></div>
+    <div class="card"><div class="kpi-label">Dev model / judge</div><div class="kpi" style="font-size:18px">deepseek-chat</div><div class="muted">local personal key · judge deepseek-chat</div></div>
+  </div>
+  <div class="card" style="margin-top:14px">
+    <p class="muted">Cloud GitHub Actions run <a href="https://github.com/divyanilharsh/ple-agent-harness/actions/runs/49966719715">#49966719715</a>
+    plus solar rerun (see <a href="full-run-results.json"><code>docs/full-run-results.json</code></a>). Per-task cap 1800 s (30 min).
+    Dev artifacts generated with a personal DeepSeek key; committed <code>submission.yaml</code> declares <code>google-cloud/gemini-4-argon</code> for Stage 2.</p>
+    <table>
+      <thead><tr><th>Task</th><th>Domain</th><th>Grading</th><th>Score</th><th>Agent time</th><th>Tokens in / out</th><th>Status</th></tr></thead>
+      <tbody>
+<tr><td><code>data-center-site-model</code></td><td>Civil</td><td>checks</td><td><span class='pill ok'>1.000</span></td><td>922 s</td><td>35,376,846 / 154,737</td><td>ok</td></tr>
+<tr><td><code>solar-supplemental-review</code></td><td>Electrical</td><td>rubric</td><td><span class='pill ok'>1.000</span></td><td>426 s</td><td>27,626,754 / 48,687</td><td>ok</td></tr>
+<tr><td><code>landscape-sheet-revision</code></td><td>Civil</td><td>rubric</td><td><span class='pill ok'>0.974</span></td><td>233 s</td><td>10,757,171 / 47,708</td><td>ok</td></tr>
+<tr><td><code>emergency-spillway-check</code></td><td>Civil</td><td>rubric</td><td><span class='pill blue'>0.622</span></td><td>528 s</td><td>40,639,716 / 67,950</td><td>ok</td></tr>
+<tr><td><code>footing-settlement-verification</code></td><td>Civil</td><td>rubric</td><td><span class='pill blue'>0.548</span></td><td>376 s</td><td>33,679,505 / 56,661</td><td>ok</td></tr>
+<tr><td><code>engineers-estimate-check</code></td><td>Civil</td><td>rubric</td><td><span class='pill blue'>0.543</span></td><td>491 s</td><td>32,971,119 / 71,436</td><td>ok</td></tr>
+<tr><td><code>fire-test-validation-memo</code></td><td>Mechanical</td><td>rubric</td><td><span class='pill blue'>0.538</span></td><td>475 s</td><td>27,383,468 / 61,136</td><td>ok</td></tr>
+<tr><td><code>fire-solve-convergence</code></td><td>Mechanical</td><td>rubric</td><td><span class='pill pending'>0.488</span></td><td>280 s</td><td>14,408,363 / 56,835</td><td>ok</td></tr>
+<tr><td><code>solar-witness-test-package</code></td><td>Electrical</td><td>rubric</td><td><span class='pill pending'>0.418</span></td><td>1,191 s</td><td>173,483,537 / 71,623</td><td>ok</td></tr>
+<tr><td><code>les-mesh-resolution</code></td><td>Mechanical</td><td>rubric</td><td><span class='pill pending'>0.402</span></td><td>431 s</td><td>30,758,161 / 55,489</td><td>ok</td></tr>
+<tr><td><code>lv-cable-sizing</code></td><td>Electrical</td><td>checks-judge</td><td><span class='pill pending'>0.364</span></td><td>946 s</td><td>56,339,640 / 151,860</td><td>ok</td></tr>
+<tr><td><code>mv-conveyance-study</code></td><td>Electrical</td><td>checks</td><td><span class='pill pending'>0.341</span></td><td>1,321 s</td><td>110,704,063 / 257,037</td><td>ok</td></tr>
+<tr><td><code>pre-application-capacity-response</code></td><td>Electrical</td><td>rubric</td><td><span class='pill pending'>0.308</span></td><td>784 s</td><td>54,516,386 / 84,126</td><td>ok</td></tr>
+<tr><td><code>cooling-water-flush-plan</code></td><td>Mechanical</td><td>checks</td><td><span class='pill pending'>0.297</span></td><td>1,560 s</td><td>49,521,189 / 164,483</td><td>ok</td></tr>
+<tr><td><code>frame-extension-method</code></td><td>Civil</td><td>checks</td><td><span class='pill pending'>0.297</span></td><td>829 s</td><td>34,268,205 / 106,377</td><td>ok</td></tr>
+<tr><td><code>foundation-strategy</code></td><td>Civil</td><td>checks-judge</td><td><span class='pill pending'>0.291</span></td><td>868 s</td><td>55,576,141 / 120,962</td><td>ok</td></tr>
+<tr><td><code>seismic-diaphragm-shear</code></td><td>Structural</td><td>checks</td><td><span class='pill pending'>0.257</span></td><td>1,308 s</td><td>90,871,903 / 192,936</td><td>ok</td></tr>
+<tr><td><code>eor-review-corrections</code></td><td>Structural</td><td>checks-judge</td><td><span class='pill pending'>0.248</span></td><td>869 s</td><td>69,248,751 / 103,662</td><td>ok</td></tr>
+<tr><td><code>roof-deck-design</code></td><td>Structural</td><td>checks</td><td><span class='pill pending'>0.245</span></td><td>1,615 s</td><td>111,870,000 / 229,633</td><td>ok</td></tr>
+<tr><td><code>shoring-design-verification</code></td><td>Civil</td><td>rubric</td><td><span class='pill pending'>0.230</span></td><td>506 s</td><td>44,132,517 / 67,164</td><td>ok</td></tr>
+<tr><td><code>wind-diaphragm-shear</code></td><td>Structural</td><td>checks</td><td><span class='pill pending'>0.216</span></td><td>1,632 s</td><td>29,567,080 / 137,671</td><td>ok</td></tr>
+<tr><td><code>fill-compaction-acceptance</code></td><td>Civil</td><td>rubric</td><td><span class='pill pending'>0.157</span></td><td>432 s</td><td>28,457,020 / 70,901</td><td>ok</td></tr>
+<tr><td><code>division-26-specifications</code></td><td>Electrical</td><td>checks</td><td><span class='pill pending'>0.154</span></td><td>1,524 s</td><td>155,543,674 / 192,138</td><td>ok</td></tr>
+<tr><td><code>backfeed-energization-reply</code></td><td>Electrical</td><td>rubric</td><td><span class='pill pending'>0.131</span></td><td>307 s</td><td>20,836,046 / 27,881</td><td>ok</td></tr>
+<tr><td><code>permission-to-operate-memo</code></td><td>Electrical</td><td>rubric</td><td><span class='pill pending'>0.068</span></td><td>191 s</td><td>12,385,232 / 21,770</td><td>ok</td></tr>
+<tr><td><code>data-hall-device-takeoff</code></td><td>Electrical</td><td>checks</td><td><span class='pill pending'>0.000</span></td><td>1,638 s</td><td>81,913,170 / 118,891</td><td>ok</td></tr>
+<tr><td><code>data-hall-mep-routing</code></td><td>Mechanical</td><td>checks</td><td><span class='pill pending'>0.000</span></td><td>1,629 s</td><td>144,297,471 / 186,749</td><td>ok</td></tr>
+<tr><td><code>data-hall-mep-routing-offset</code></td><td>Mechanical</td><td>checks</td><td><span class='pill pending'>0.000</span></td><td>1,630 s</td><td>142,707,239 / 153,921</td><td>ok</td></tr>
+<tr><td><code>heat-rejection-life-cycle-cost</code></td><td>Mechanical</td><td>checks</td><td><span class='pill pending'>0.000</span></td><td>1,664 s</td><td>35,999,012 / 77,436</td><td>ok</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h2>Dev benchmark figures</h2>
+  <div class="card">
+    <p class="muted">Generated from <code>docs/full-run-results.json</code> (29/29 tasks from cloud run + solar reruns). Dev model: DeepSeek V4.1 Flash non-thinking (<code>deepseek-chat</code>), judge <code>deepseek-chat</code>; submission model remains <code>google-cloud/gemini-4-argon</code>.</p>
+    <img src="figures/fig2_score_vs_cost.png" alt="score vs cost" style="width:100%;border-radius:10px;border:1px solid var(--line);margin-top:8px" />
+    <img src="figures/fig3_failure_breakdown.png" alt="failure breakdown" style="width:100%;border-radius:10px;border:1px solid var(--line);margin-top:12px" />
+    <img src="figures/fig1_architecture.png" alt="architecture" style="width:100%;border-radius:10px;border:1px solid var(--line);margin-top:12px" />
+  </div>
+
 
   <h2>Test suite breakdown</h2>
   <div class="card">
