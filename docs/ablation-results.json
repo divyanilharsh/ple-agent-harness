@@ -1,0 +1,118 @@
+{
+  "generated_at": "2026-12-17T15:07:40Z",
+  "source_run": "https://github.com/divyanilharsh/ple-agent-harness/actions/runs/50071103933",
+  "task_count": 5,
+  "mean_score": 0.247453,
+  "tasks": [
+    {
+      "id": "emergency-spillway-check",
+      "score": 0.0,
+      "reward": 0.0,
+      "measured": true,
+      "status": "ok",
+      "kind": "ok",
+      "seconds": 275,
+      "trial": "attempt1/jobs/dev/emergency-spillway-check__Lb6Jm89",
+      "tokens": {
+        "input": 17073706,
+        "cache": 16744064,
+        "output": 30096
+      },
+      "graded_by": "",
+      "artifact": "",
+      "claimed": null,
+      "submission": "ple-agent-harness",
+      "model": "openai-compatible/deepseek-chat",
+      "judge_model": "deepseek-chat",
+      "date": "2026-12-17T14:27:12Z"
+    },
+    {
+      "id": "engineers-estimate-check",
+      "score": 0.108696,
+      "reward": 0.108696,
+      "measured": true,
+      "status": "ok",
+      "kind": "ok",
+      "seconds": 277,
+      "trial": "attempt1/jobs/dev/engineers-estimate-check__HCguuEC",
+      "tokens": {
+        "input": 20050080,
+        "cache": 19711232,
+        "output": 30717
+      },
+      "graded_by": "",
+      "artifact": "",
+      "claimed": null,
+      "submission": "ple-agent-harness",
+      "model": "openai-compatible/deepseek-chat",
+      "judge_model": "deepseek-chat",
+      "date": "2026-12-17T14:31:18Z"
+    },
+    {
+      "id": "fire-solve-convergence",
+      "score": 0.0,
+      "reward": null,
+      "measured": false,
+      "status": "grader failed: APIConnectionError: URLError: <urlopen error [Errno -3] Temporary failure in name resolution> (3 gradings of its deliverables)",
+      "kind": "grader failed",
+      "seconds": 282,
+      "trial": "attempt1/jobs/dev/fire-solve-convergence__p75aLqC",
+      "tokens": {
+        "input": 14496525,
+        "cache": 14131968,
+        "output": 45263
+      },
+      "graded_by": "",
+      "artifact": "",
+      "claimed": null,
+      "submission": "ple-agent-harness",
+      "model": "openai-compatible/deepseek-chat",
+      "judge_model": "deepseek-chat",
+      "date": "2026-12-17T15:06:37Z"
+    },
+    {
+      "id": "fire-test-validation-memo",
+      "score": 0.822115,
+      "reward": 0.822115,
+      "measured": true,
+      "status": "ok",
+      "kind": "ok",
+      "seconds": 279,
+      "trial": "attempt1/jobs/dev/fire-test-validation-memo__kAeqwqd",
+      "tokens": {
+        "input": 10066569,
+        "cache": 9787520,
+        "output": 43795
+      },
+      "graded_by": "",
+      "artifact": "",
+      "claimed": null,
+      "submission": "ple-agent-harness",
+      "model": "openai-compatible/deepseek-chat",
+      "judge_model": "deepseek-chat",
+      "date": "2026-12-17T14:14:19Z"
+    },
+    {
+      "id": "footing-settlement-verification",
+      "score": 0.306452,
+      "reward": 0.306452,
+      "measured": true,
+      "status": "ok",
+      "kind": "ok",
+      "seconds": 198,
+      "trial": "attempt1/jobs/dev/footing-settlement-verification__SB8yjHe",
+      "tokens": {
+        "input": 9336674,
+        "cache": 9224064,
+        "output": 35477
+      },
+      "graded_by": "",
+      "artifact": "",
+      "claimed": null,
+      "submission": "ple-agent-harness",
+      "model": "openai-compatible/deepseek-chat",
+      "judge_model": "deepseek-chat",
+      "date": "2026-12-17T14:37:36Z"
+    }
+  ]
+}
