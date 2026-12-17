@@ -45,6 +45,7 @@ jobs:
       - name: Checkout harness entry
         uses: actions/checkout@v4
         with:
+          fetch-depth: 0
           path: my-harness
 
       - name: Checkout pinned PLE kit
