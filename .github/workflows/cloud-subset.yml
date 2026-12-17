@@ -1,0 +1,158 @@
+name: PLE Subset Benchmark
+
+on:
+  workflow_dispatch:
+    inputs:
+      tasks_json:
+        description: 'JSON array of task ids, e.g. ["solar-supplemental-review","solar-witness-test-package"]'
+        required: true
+        default: '["solar-supplemental-review","solar-witness-test-package"]'
+      model:
+        description: "DeepSeek API model name to run"
+        required: false
+        type: choice
+        options:
+          - deepseek-chat
+          - deepseek-flash
+          - deepseek-v4-pro
+        default: deepseek-chat
+      label:
+        description: "Short label for output folders and artifact names"
+        required: false
+        default: "solar"
+      task_budget_sec:
+        description: "Per-task agent budget cap in seconds"
+        required: false
+        default: "1800"
+      max_parallel:
+        description: "Max parallel tasks (number)"
+        required: false
+        default: "4"
+
+permissions:
+  contents: read
+
+jobs:
+  subset-task:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    strategy:
+      fail-fast: false
+      max-parallel: ${{ fromJSON(inputs.max_parallel) }}
+      matrix:
+        task: ${{ fromJSON(inputs.tasks_json) }}
+    steps:
+      - name: Checkout harness entry
+        uses: actions/checkout@v4
+        with:
+          path: my-harness
+
+      - name: Checkout pinned PLE kit
+        uses: actions/checkout@v4
+        with:
+          repository: google-research/ple
+          ref: 5cf736f8b6e6f28eea71cae52de0c3bedaa88fa2
+          path: ple
+
+      - name: Free disk space on runner
+        run: |
+          df -h /
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc \
+            /opt/hostedtoolcache/CodeQL /usr/local/share/boost /usr/lib/jvm \
+            /etc/mysql /usr/local/share/chromium /usr/share/swift \
+            /usr/local/.ghcup /opt/az /usr/local/lib/node_modules \
+            /usr/local/share/powershell /usr/share/miniconda || true
+          sudo docker system prune -af || true
+          df -h /
+
+      - name: Setup uv
+        uses: astral-sh/setup-uv@v6
+        with:
+          enable-cache: true
+
+      - name: Install Harbor and websockets
+        run: |
+          uv tool install --python 3.12 harbor==0.20.0 --with websockets
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+
+      - name: Write local env file from repository secrets
+        env:
+          DEEPSEEK_API_KEY: ${{ secrets.DEEPSEEK_API_KEY }}
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
+        run: |
+          mkdir -p "$RUNNER_TEMP/ple-env"
+          if [ -z "$DEEPSEEK_API_KEY" ] || [ -z "$HF_TOKEN" ]; then
+            echo "Missing repository secrets DEEPSEEK_API_KEY and/or HF_TOKEN"
+            exit 1
+          fi
+          cat > "$RUNNER_TEMP/ple-env/local.env" <<EOF
+          MODEL_API_KEY=$DEEPSEEK_API_KEY
+          HF_TOKEN=$HF_TOKEN
+          JUDGE_BASE_URL=https://api.deepseek.com/v1
+          JUDGE_API_KEY=$DEEPSEEK_API_KEY
+          JUDGE_MODEL=deepseek-chat
+          EOF
+          chmod 600 "$RUNNER_TEMP/ple-env/local.env"
+
+      - name: Switch submission.yaml to local provider and task budget cap (CI only)
+        env:
+          TASK_BUDGET_SEC: ${{ inputs.task_budget_sec }}
+          MODEL: ${{ inputs.model }}
+        run: |
+          python3 - <<'PY'
+          import os
+          from pathlib import Path
+          p = Path("my-harness/submission.yaml")
+          s = p.read_text()
+          model = os.environ.get("MODEL", "deepseek-chat")
+          repl = f"model_api: openai-compatible/{model}\nmodel_base_url: https://api.deepseek.com/v1"
+          s = s.replace("model_api: google-cloud/gemini-4-argon", repl)
+          cap = os.environ.get("TASK_BUDGET_SEC", "1800")
+          if "PLE_TASK_BUDGET_SEC" not in s:
+              s = s.rstrip() + f'\nenv:\n  PLE_TASK_BUDGET_SEC: "{cap}"\n'
+          p.write_text(s)
+          print("local model config:", [l for l in p.read_text().splitlines() if l.startswith(("model_api:", "model_base_url:", "env:", "  PLE_TASK"))])
+          PY
+
+      - name: Patch PLE downloader concurrency (CI only)
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          p = Path("ple/eval/run.py")
+          s = p.read_text()
+          needle = "        allow_patterns=[f\"tasks/{t}/**\" for t in ids],\n    )"
+          repl = "        allow_patterns=[f\"tasks/{t}/**\" for t in ids],\n        max_workers=2,\n    )"
+          if needle in s:
+              p.write_text(s.replace(needle, repl))
+              print("patched snapshot_download max_workers=2")
+          else:
+              print("WARNING: downloader patch target not found")
+          PY
+
+      - name: Cache downloaded dev task
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/plebench/tasks
+          key: ple-task-${{ matrix.task }}-${{ hashFiles('ple/eval/dev_set.yaml') }}
+          restore-keys: |
+            ple-task-${{ matrix.task }}-
+
+      - name: Run single dev task
+        run: |
+          cd ple
+          uv run python eval/run.py ../my-harness \
+            --env-file "$RUNNER_TEMP/ple-env/local.env" \
+            --tasks "${{ matrix.task }}" \
+            --trials 1 \
+            --out "runs/subset-${{ inputs.label }}-${{ matrix.task }}"
+
+      - name: Upload task artifacts and results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ple-subset-${{ inputs.label }}-${{ matrix.task }}
+          path: |
+            my-harness/artifacts
+            ple/runs/subset-${{ inputs.label }}-${{ matrix.task }}
+          if-no-files-found: warn
+          retention-days: 30
