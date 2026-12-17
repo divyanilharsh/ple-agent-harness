@@ -17,6 +17,14 @@ on:
         required: false
         type: boolean
         default: false
+      provider:
+        description: "Local model provider for CI run"
+        required: true
+        type: choice
+        options:
+          - deepseek
+          - gemini
+        default: deepseek
 
 permissions:
   contents: read
@@ -62,30 +70,54 @@ jobs:
       - name: Write local env file from repository secrets
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          DEEPSEEK_API_KEY: ${{ secrets.DEEPSEEK_API_KEY }}
           HF_TOKEN: ${{ secrets.HF_TOKEN }}
+          PROVIDER: ${{ inputs.provider }}
         run: |
-          if [ -z "$GEMINI_API_KEY" ] || [ -z "$HF_TOKEN" ]; then
-            echo "Missing repository secrets GEMINI_API_KEY and/or HF_TOKEN"
-            exit 1
-          fi
           mkdir -p "$RUNNER_TEMP/ple-env"
-          cat > "$RUNNER_TEMP/ple-env/local.env" <<EOF
+          if [ "$PROVIDER" = "deepseek" ]; then
+            if [ -z "$DEEPSEEK_API_KEY" ] || [ -z "$HF_TOKEN" ]; then
+              echo "Missing repository secrets DEEPSEEK_API_KEY and/or HF_TOKEN"
+              exit 1
+            fi
+            cat > "$RUNNER_TEMP/ple-env/local.env" <<EOF
+          MODEL_API_KEY=$DEEPSEEK_API_KEY
+          HF_TOKEN=$HF_TOKEN
+          JUDGE_BASE_URL=https://api.deepseek.com/v1
+          JUDGE_API_KEY=$DEEPSEEK_API_KEY
+          JUDGE_MODEL=deepseek-chat
+          EOF
+          else
+            if [ -z "$GEMINI_API_KEY" ] || [ -z "$HF_TOKEN" ]; then
+              echo "Missing repository secrets GEMINI_API_KEY and/or HF_TOKEN"
+              exit 1
+            fi
+            cat > "$RUNNER_TEMP/ple-env/local.env" <<EOF
           GEMINI_API_KEY=$GEMINI_API_KEY
           HF_TOKEN=$HF_TOKEN
           JUDGE_BASE_URL=https://generativelanguage.googleapis.com/v1beta/openai/
           JUDGE_API_KEY=$GEMINI_API_KEY
           JUDGE_MODEL=gemini-4-argon
           EOF
+          fi
           chmod 600 "$RUNNER_TEMP/ple-env/local.env"
 
-      - name: Switch model_api to local personal Gemini provider (CI only)
+      - name: Switch submission.yaml to local provider (CI only)
+        env:
+          PROVIDER: ${{ inputs.provider }}
         run: |
           python3 - <<'PY'
+          import os
           from pathlib import Path
           p = Path("my-harness/submission.yaml")
           s = p.read_text()
-          p.write_text(s.replace("model_api: google-cloud/gemini-4-argon", "model_api: gemini/gemini-4-argon"))
-          print("local model_api:", [l for l in p.read_text().splitlines() if l.startswith("model_api:")][0])
+          if os.environ["PROVIDER"] == "deepseek":
+              repl = "model_api: openai-compatible/deepseek-chat\nmodel_base_url: https://api.deepseek.com/v1"
+              s = s.replace("model_api: google-cloud/gemini-4-argon", repl)
+          else:
+              s = s.replace("model_api: google-cloud/gemini-4-argon", "model_api: gemini/gemini-4-argon")
+          p.write_text(s)
+          print("local model config:", [l for l in p.read_text().splitlines() if l.startswith(("model_api:", "model_base_url:"))])
           PY
 
       - name: Kit check (build, model, listen, smoke, cancel)

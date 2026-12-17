@@ -73,9 +73,11 @@ class ModelGateway:
                     model=self.model, messages=self._marked(messages),
                     tools=tools or None,
                     tool_choice=(tool_choice if tools else None),
-                    reasoning_effort=self.effort,
                     max_completion_tokens=max_completion_tokens or self.max_output_tokens,
                 )
+                # Local DeepSeek OpenAI-compatible endpoints may reject reasoning_effort.
+                if not (self.model or "").lower().startswith("deepseek") or os.environ.get("REASONING_EFFORT"):
+                    kwargs["reasoning_effort"] = self.effort
                 coro = self.client.chat.completions.create(**kwargs)
                 reply = await (asyncio.wait_for(coro, timeout) if timeout else coro)
                 if reply.usage and self.bridge is not None:
