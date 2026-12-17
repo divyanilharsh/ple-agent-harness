@@ -56,20 +56,42 @@ async def _check_path(bridge: Any, path: str, kind: str) -> tuple[str, str]:
 
 
 async def _maybe_validate_container(bridge: Any, path: str) -> str | None:
-    """For zip/docx/xlsx deliverables, reopen with stdlib zipfile in-container."""
+    """Reopens zip/docx/xlsx/pptx deliverables in-container with structural checks."""
     suffix = PurePosixPath(path).suffix.lower()
     if suffix not in (".zip", ".docx", ".xlsx", ".pptx"):
         return None
     code = (
-        "import sys,zipfile\n"
-        "z=zipfile.ZipFile(sys.argv[1])\n"
-        "bad=z.testzip()\n"
-        "sys.exit(0 if bad is None else 1)\n"
+        "import sys, zipfile, xml.etree.ElementTree as ET\n"
+        "p = sys.argv[1]\n"
+        "suffix = p.rsplit('.', 1)[-1].lower()\n"
+        "try:\n"
+        "    z = zipfile.ZipFile(p)\n"
+        "    bad = z.testzip()\n"
+        "    if bad is not None:\n"
+        "        sys.exit(3)\n"
+        "    names = set(z.namelist())\n"
+        "    if suffix == 'zip':\n"
+        "        sys.exit(0)\n"
+        "    required = {'docx': ('word/document.xml', 'document'),\n"
+        "                'xlsx': ('xl/workbook.xml', 'workbook'),\n"
+        "                'pptx': ('ppt/presentation.xml', 'presentation')}[suffix]\n"
+        "    if '[Content_Types].xml' not in names or required[0] not in names:\n"
+        "        sys.exit(2)\n"
+        "    root = ET.fromstring(z.read(required[0]))\n"
+        "    tag = root.tag.split('}')[-1]\n"
+        "    if tag != required[1]:\n"
+        "        sys.exit(2)\n"
+        "    ET.fromstring(z.read('[Content_Types].xml'))\n"
+        "    sys.exit(0)\n"
+        "except SystemExit:\n"
+        "    raise\n"
+        "except Exception:\n"
+        "    sys.exit(1)\n"
     )
     cmd = f"python3 -c {_q(code)} {_q(path)}"
     res = await bridge.exec(cmd, timeout_sec=30)
     if res.get("exit_code") != 0:
-        return f"{path}: unreadable archive"
+        return f"{path}: invalid {suffix} container structure"
     return None
 
 

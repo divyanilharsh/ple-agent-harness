@@ -65,6 +65,7 @@ class RuntimeSession:
         self.final_message = ""
         self._time_left_fn = time_left_fn or (lambda: 600.0)
         self.packages = {}
+        self.create_calls = 0
         self.tools = [
             {"name": "get_work_package", "description": "get a package",
              "annotations": {"readOnlyHint": True},
@@ -73,6 +74,9 @@ class RuntimeSession:
             {"name": "list_work_packages", "description": "list packages",
              "annotations": {"readOnlyHint": True},
              "inputSchema": {"type": "object", "properties": {}}},
+            {"name": "create_work_package", "description": "create a package",
+             "inputSchema": {"type": "object", "properties": {"target": {"type": "string"}},
+                             "required": ["target"]}},
         ]
 
     def time_left(self):
@@ -109,7 +113,7 @@ class RuntimeSession:
         self.http_calls.append({"url": url, "method": method})
         msg = json.loads(body.decode())
         if "id" not in msg:
-            return {"ok": True, "status": 202, "headers": {}, "body_b64": ""}
+            return {"status": 202, "headers": {}, "body": b"", "truncated": False}
         rid, m = msg["id"], msg.get("method")
 
         def reply(result=None, error=None, resp_headers=None):
@@ -118,8 +122,8 @@ class RuntimeSession:
                 payload["error"] = error
             else:
                 payload["result"] = result
-            return {"ok": True, "status": 200, "headers": resp_headers or {},
-                    "body_b64": base64.b64encode(json.dumps(payload).encode()).decode()}
+            return {"status": 200, "headers": resp_headers or {},
+                    "body": json.dumps(payload).encode(), "truncated": False}
 
         if m == "initialize":
             return reply({"protocolVersion": "2025-06-18", "capabilities": {}}, resp_headers={"mcp-session-id": "s1"})
@@ -134,6 +138,12 @@ class RuntimeSession:
                 return reply({"structuredContent": {"found": pkg is not None, "package": pkg}})
             if name == "list_work_packages":
                 return reply({"content": [{"type": "text", "text": json.dumps(sorted(self.packages))}]})
+            if name == "create_work_package":
+                self.create_calls += 1
+                tgt = args.get("target")
+                pkg = self.packages.get(tgt) or {"id": f"wp-{len(self.packages) + 1}", "target": tgt, "state": "open"}
+                self.packages[tgt] = pkg
+                return reply({"content": [{"type": "text", "text": json.dumps(pkg)}]})
         return reply(error={"code": -32601, "message": "method not found"})
 
     async def log(self, text):
@@ -297,6 +307,95 @@ class RuntimeTests(unittest.IsolatedAsyncioTestCase):
             self.assertEqual(diag["done_count"], 1)
             self.assertEqual(out.read_text(), "previous confirmed content")
             self.assertEqual(session.final_message, summary)
+
+
+
+    async def test_runtime_engineering_and_optimizer_tools(self):
+        with tempfile.TemporaryDirectory() as td:
+            wd = Path(td)
+            out = wd / "out" / "result.txt"
+            instruction = f"Write the deliverable to {out}."
+            session = RuntimeSession(instruction, wd, time_left_fn=lambda: 3600.0)
+            seen_tools = {}
+
+            def script(i, messages, tools, tool_choice):
+                names = [t["function"]["name"] for t in tools]
+                seen_tools["names"] = names
+                if i == 0:
+                    return Msg(tool_calls=[
+                        tool_call("engineering_calculator",
+                                  {"plugin": "electrical_voltage_drop",
+                                   "inputs": {"length": 100, "current": 20, "resistance": 0.5,
+                                              "reactance": 0.1, "pf": 0.9, "voltage": 240}}, "c1"),
+                        tool_call("optimize_candidates",
+                                  {"candidates": [
+                                      {"id": "cheap_infeasible", "objective": 1, "feasible": False},
+                                      {"id": "seed", "objective": 10, "feasible": True},
+                                      {"id": "best", "objective": 4, "feasible": True},
+                                  ], "max_evals": 10}, "c2"),
+                    ])
+                if i == 1:
+                    tool_msgs = [x for x in messages if x.get("role") == "tool"]
+                    eng = json.loads(tool_msgs[0]["content"])
+                    opt = json.loads(tool_msgs[1]["content"])
+                    assert eng["ok"] and abs(eng["results"]["voltage_drop_pct"] - 0.8225) < 0.01, eng
+                    assert opt["incumbent_id"] == "best" and opt["objective"] == 4.0, opt
+                    return Msg(tool_calls=[tool_call("bash", {"command": "mkdir -p out && printf ok > out/result.txt"}, "c3")])
+                return Msg("Done with engineering and optimizer.")
+
+            model = ScriptModel(script)
+            summary, diag = await harness.run_harness(session, model=model)
+            self.assertTrue(out.is_file())
+            self.assertIn("engineering_calculator", seen_tools["names"])
+            self.assertIn("optimize_candidates", seen_tools["names"])
+            self.assertIn("Verified deliverables:", summary)
+
+    async def test_mcp_duplicate_mutation_is_deduplicated(self):
+        with tempfile.TemporaryDirectory() as td:
+            wd = Path(td)
+            out = wd / "out" / "result.txt"
+            instruction = f"Write the deliverable to {out}."
+            session = RuntimeSession(instruction, wd, time_left_fn=lambda: 3600.0,
+                                     mcp_servers=[{"name": "apps", "url": "http://127.0.0.1:8000/mcp/"}])
+
+            def script(i, messages, tools, tool_choice):
+                if i == 0:
+                    return Msg(tool_calls=[
+                        tool_call("mcp_apps_create_work_package", {"target": "PXA-9"}, "c1"),
+                        tool_call("mcp_apps_create_work_package", {"target": "PXA-9"}, "c2"),
+                    ])
+                if i == 1:
+                    tool_msgs = [x for x in messages if x.get("role") == "tool"]
+                    assert len(tool_msgs) == 2 and "wp-1" in tool_msgs[0]["content"]
+                    return Msg(tool_calls=[tool_call("bash", {"command": "mkdir -p out && printf ok > out/result.txt"}, "c3")])
+                return Msg("Package created once.")
+
+            model = ScriptModel(script)
+            summary, diag = await harness.run_harness(session, model=model)
+            self.assertTrue(out.is_file())
+            self.assertEqual(session.create_calls, 1)
+            self.assertEqual(len(session.packages), 1)
+
+    async def test_fake_zip_renamed_docx_rejected(self):
+        import zipfile
+        from pleharness.deliverables import verify_deliverables
+        from pleharness.register import render_docx
+        from pleharness.bridge import TaskBridge
+        with tempfile.TemporaryDirectory() as td:
+            wd = Path(td)
+            out = wd / "memo.docx"
+            with zipfile.ZipFile(out, "w") as z:
+                z.writestr("hello.txt", "not a word document")
+            session = RuntimeSession(f"Save as {out}.", wd)
+            bridge = TaskBridge(session)
+            res = await verify_deliverables(bridge, [{"path": str(out), "kind": "file",
+                                                      "media_type": "application/vnd.openxmlformats-officedocument.wordprocessingml.document"}])
+            self.assertFalse(res["ok"])
+            self.assertEqual(res["missing"][0]["status"], "bad")
+            # valid docx passes
+            out.write_bytes(render_docx([("PURPOSE", ["Verified content."])]))
+            res2 = await verify_deliverables(bridge, [{"path": str(out), "kind": "file"}])
+            self.assertTrue(res2["ok"], res2)
 
 
 if __name__ == "__main__":

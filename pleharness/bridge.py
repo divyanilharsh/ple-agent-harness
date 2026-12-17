@@ -112,12 +112,20 @@ class TaskBridge:
             first = not append
             for offset in range(0, len(data), WRITE_CHUNK):
                 chunk = data[offset:offset + WRITE_CHUNK]
+                before = total
                 written = await self._session.write_file(path, chunk, append=not first)
                 first = False
-                n = int(written) if isinstance(written, int) else len(chunk)
-                if n != len(chunk):
-                    raise BridgeError(f"short write at offset {offset}: {n} != {len(chunk)}")
-                total += n
+                total += len(chunk)
+                if isinstance(written, int):
+                    # Official Session.write_file returns the resulting file size
+                    # (cumulative), while lightweight fakes may return chunk size.
+                    allowed = {len(chunk), total}
+                    if first is False and offset == 0:
+                        allowed.add(len(data))
+                    if not append and written not in allowed:
+                        raise BridgeError(f"short write at offset {offset}: {written} != {len(chunk)}")
+                    if append and written < len(chunk) and written not in (len(chunk), total):
+                        raise BridgeError(f"short append write at offset {offset}: {written} < {len(chunk)}")
             if not data:
                 written = await self._session.write_file(path, b"", append=append)
                 total = int(written) if isinstance(written, int) else 0

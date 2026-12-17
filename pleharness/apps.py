@@ -89,10 +89,16 @@ class AppPolicy:
 
 
 def _decode_mcp_body(reply: dict) -> list[dict]:
-    body = reply.get("body_b64")
-    if not isinstance(body, str):
-        return []
-    text = base64.b64decode(body).decode("utf-8", errors="replace").strip()
+    # Official taskbridge.Session.http returns decoded "body" bytes; lightweight
+    # fakes may provide base64 "body_b64". Accept both transport shapes.
+    if isinstance(reply.get("body"), (bytes, bytearray)):
+        text = bytes(reply["body"]).decode("utf-8", errors="replace").strip()
+    elif isinstance(reply.get("body"), str):
+        text = reply["body"].strip()
+    elif isinstance(reply.get("body_b64"), str):
+        text = base64.b64decode(reply["body_b64"]).decode("utf-8", errors="replace").strip()
+    else:
+        text = ""
     status = int(reply.get("status", 0) or 0)
     chunks: list[str]
     if text.startswith("{") or text.startswith("["):
@@ -208,6 +214,7 @@ class AppTransaction:
         self.client = MCPClient(bridge, server_url)
         self.policy = AppPolicy(bridge)
         self._tools: dict[str, dict] = {}
+        self._results: dict[str, str] = {}
 
     async def discover(self) -> list[str]:
         await self.client.initialize()
@@ -281,6 +288,14 @@ class AppTransaction:
         self.policy.require_tool(tool)
         intent = f"mcp:{tool}"
         target = str(arguments.get("target") or arguments.get("id") or arguments.get("name") or "app")
+        key = self.policy.action_key(intent, target, tool, arguments)
+        existing = self.policy.receipts.get(key)
+        if existing is not None:
+            if existing.state == "confirmed":
+                # Session-local idempotency: replay cached result, do not mutate twice.
+                return self._results.get(key, existing.observation or "ok")
+            if existing.state in ("planned", "pending", "unknown"):
+                raise MCPError("previous MCP mutation with same key is pending/unknown; reconcile before retrying")
         receipt = self.policy.plan(
             intent=intent, target=target, operation=tool,
             precondition="advertised MCP tool call requested",
@@ -297,5 +312,6 @@ class AppTransaction:
             self.policy.mark_unknown(receipt, f"{type(exc).__name__}")
             raise
         text = _result_text(result)
+        self._results[receipt.key] = text
         self.policy.confirm(receipt, (text or "ok")[:120])
         return text

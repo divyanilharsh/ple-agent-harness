@@ -36,8 +36,12 @@ from pleharness.control import (
     StateTransitionError,
 )
 from pleharness.deliverables import verify_deliverables
+from pleharness.engineering import (
+    ConvergenceError, engineering_tool_definition, run_engineering_tool,
+)
 from pleharness.evidence import parse_task_contract
 from pleharness.models import ModelGateway, effort_for
+from pleharness.optimizer import bounded_search
 
 MODEL = os.environ.get("MODEL_NAME", "")
 EFFORT = os.environ.get("REASONING_EFFORT") or effort_for(MODEL)
@@ -104,6 +108,90 @@ BUILTIN_TOOLS = [
     tool("read_file", "Read a text file.", path="string"),
     tool("write_file", "Create or overwrite a file; parent folders are created.", path="string", content="string"),
 ]
+
+
+def optimizer_tool_definition() -> dict:
+    return {
+        "type": "function",
+        "function": {
+            "name": "optimize_candidates",
+            "description": (
+                "Run the bounded verified optimizer over supplied candidate records. "
+                "Returns the best independently verified feasible incumbent and trace."
+            ),
+            "parameters": {
+                "type": "object",
+                "properties": {
+                    "candidates": {
+                        "type": "array",
+                        "items": {
+                            "type": "object",
+                            "properties": {
+                                "id": {"type": "string"},
+                                "objective": {"type": "number"},
+                                "feasible": {"type": "boolean"},
+                            },
+                            "required": ["id", "objective", "feasible"],
+                        },
+                    },
+                    "max_evals": {"type": "integer"},
+                    "time_limit_sec": {"type": "number"},
+                },
+                "required": ["candidates"],
+            },
+        },
+    }
+
+
+def run_optimizer_tool(inputs: dict) -> dict:
+    """Runtime adapter onto pleharness.optimizer.bounded_search."""
+    raw = inputs.get("candidates")
+    if not isinstance(raw, list) or not (1 <= len(raw) <= 500):
+        raise ValueError("candidates must be a list of 1..500 records")
+    by_id: dict[str, dict] = {}
+    order: list[str] = []
+    for item in raw:
+        if not isinstance(item, dict):
+            raise ValueError("candidate must be an object")
+        cid = item.get("id")
+        obj = item.get("objective")
+        feas = item.get("feasible")
+        if not isinstance(cid, str) or not cid or cid in by_id:
+            raise ValueError("candidate id must be a unique non-empty string")
+        if not isinstance(obj, (int, float)) or isinstance(obj, bool):
+            raise ValueError("candidate objective must be numeric")
+        if not isinstance(feas, bool):
+            raise ValueError("candidate feasible must be boolean")
+        by_id[cid] = {"id": cid, "objective": float(obj), "feasible": feas}
+        order.append(cid)
+    seed_id = next((cid for cid in order if by_id[cid]["feasible"]), order[0])
+    rest = [cid for cid in order if cid != seed_id]
+    max_evals = inputs.get("max_evals", len(order) + 1)
+    if type(max_evals) is not int or max_evals < 1:
+        raise ValueError("max_evals must be a positive integer")
+    time_limit = inputs.get("time_limit_sec")
+    if time_limit is not None and (not isinstance(time_limit, (int, float)) or time_limit <= 0):
+        raise ValueError("time_limit_sec must be positive")
+    res = bounded_search(
+        seed_id,
+        seed_objective=by_id[seed_id]["objective"],
+        neighbors=lambda _s: [(cid, by_id[cid]["objective"]) for cid in rest],
+        verify=lambda cid: bool(by_id[cid]["feasible"]),
+        max_evals=max_evals,
+        time_limit_sec=float(time_limit) if time_limit is not None else None,
+    )
+    return {
+        "status": res.status,
+        "incumbent_id": res.incumbent,
+        "objective": res.objective,
+        "evaluations": res.evaluations,
+        "proven_optimal": res.proven_optimal,
+        "proven_infeasible": res.proven_infeasible,
+        "interrupted": res.interrupted,
+        "trace": [{"evaluation": t.evaluation, "objective": t.objective,
+                   "feasible": t.feasible, "note": t.note, "incumbent": t.incumbent}
+                  for t in res.trace],
+    }
 
 
 def _sanitize_mcp_name(server: str, name: str, used: set[str]) -> str:
@@ -189,6 +277,10 @@ async def run_tool(bridge: TaskBridge, fn: dict, mcp_registry: dict[str, tuple[A
             data = content.encode("utf-8") if isinstance(content, str) else bytes(content)
             written = await bridge.write_bytes(args["path"], data)
             return f"wrote {written} bytes to {args['path']}"
+        if name == "engineering_calculator":
+            return clip(json.dumps(run_engineering_tool(args["plugin"], args["inputs"])))
+        if name == "optimize_candidates":
+            return clip(json.dumps(run_optimizer_tool(args)))
         registry = mcp_registry or {}
         if name in registry:
             tx, original = registry[name]
@@ -196,7 +288,7 @@ async def run_tool(bridge: TaskBridge, fn: dict, mcp_registry: dict[str, tuple[A
             return clip(out or "(no content)")
         return f"error: there is no tool named {name}"
     except (BridgeError, ScopeDenied, MCPError, MCPToolError, TASKBRIDGE_TASK_ERROR,
-            KeyError, ValueError, ConnectionError, OSError) as exc:
+            ConvergenceError, KeyError, ValueError, ConnectionError, OSError) as exc:
         return f"error: {type(exc).__name__}: {exc}"
 
 
@@ -357,7 +449,7 @@ async def run_harness(session: Any, *, model: Any = None,
 
         mcp_tools, mcp_registry, _txs = await discover_mcp_tools(bridge, policy, diagnostics["mcp_tools"])
         diagnostics["mcp_tool_names"] = sorted(mcp_registry)
-        all_tools = BUILTIN_TOOLS + mcp_tools
+        all_tools = BUILTIN_TOOLS + [engineering_tool_definition(), optimizer_tool_definition()] + mcp_tools
 
         controller.transition(State.SOLVE, "tools and evidence ready; entering solve loop")
         diagnostics["state_history"].append(("Resolve", "Solve", "tools ready"))
@@ -498,7 +590,8 @@ async def run_harness(session: Any, *, model: Any = None,
                 try:
                     ll = bridge.time_left()
                     if ll is not None:
-                        messages[-1]["content"] += f"\n[{int(max(ll, 0) // 60)} minutes left]"
+                        # Keep tool result payloads intact (e.g. JSON) and put time context in a separate user note.
+                        messages.append({"role": "user", "content": f"[{int(max(ll, 0) // 60)} minutes left]"})
                 except Exception:
                     pass
     except asyncio.CancelledError:

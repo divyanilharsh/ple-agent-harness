@@ -109,5 +109,27 @@ class BridgeTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(r["exit_code"], 124)
 
 
+
+    async def test_write_accepts_official_cumulative_size_return(self):
+        class OfficialSizeSession(FakeSession):
+            async def write_file(self, path, data, append=False):
+                raw = data.encode("utf-8") if isinstance(data, str) else bytes(data)
+                if append and path in self.files:
+                    self.files[path] += raw
+                else:
+                    self.files[path] = raw
+                self.write_events.append((path, len(raw)))
+                return len(self.files[path])  # official: resulting total file size
+
+        session = OfficialSizeSession(instruction="x", workdir="/app")
+        bridge = TaskBridge(session)
+        data = b"a" * 7_000_000  # two chunks: 6 MiB + remainder
+        written = await bridge.write_bytes("/app/big.bin", data)
+        self.assertEqual(written, len(data))
+        self.assertEqual(len(session.write_events), 2)
+        self.assertEqual(session.files["/app/big.bin"], data)
+        self.assertTrue(await bridge.confirm_digest("/app/big.bin", data))
+
+
 if __name__ == "__main__":
     unittest.main()

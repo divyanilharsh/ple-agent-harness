@@ -82,7 +82,7 @@
   </header>
 
   <div class="grid">
-    <div class="card"><div class="kpi-label">Offline verification suite</div><div class="kpi green" id="kpi-tests">93 / 93</div><div class="muted" id="kpi-tests-sub">passed · 0 failures</div></div>
+    <div class="card"><div class="kpi-label">Offline verification suite</div><div class="kpi green" id="kpi-tests">97 / 97</div><div class="muted" id="kpi-tests-sub">passed · 0 failures</div></div>
     <div class="card"><div class="kpi-label">Tickets completed</div><div class="kpi accent">19 / 19</div><div class="muted">T01–T19 · M0–M5</div></div>
     <div class="card"><div class="kpi-label">Suite runtime</div><div class="kpi" id="kpi-time">0.6 s</div><div class="muted">no network · no model · no Docker</div></div>
     <div class="card"><div class="kpi-label">Live dev-set score</div><div class="kpi amber">PENDING</div><div class="muted">requires Docker + model proxy + judge</div></div>
@@ -115,10 +115,24 @@
     <p class="muted" style="margin-top:10px">Cancellation during a blocked model call still returns the cached summary exactly once and preserves existing files (<code>test_runtime_cancel_returns_cached_summary_and_preserves_file</code>).</p>
   </div>
 
+  <h2>Second review fixes (independent integration tests)</h2>
+  <div class="card">
+    <table>
+      <thead><tr><th>Priority</th><th>Issue</th><th>Fix implemented</th><th>Test evidence</th></tr></thead>
+      <tbody>
+        <tr><td><span class="pill ok">P0</span></td><td>MCP protocol mismatch (<code>body_b64</code> vs decoded <code>body</code> bytes)</td><td><code>_decode_mcp_body</code> now accepts official decoded <code>body</code> bytes, string bodies, and legacy <code>body_b64</code>. Runtime fake MCP server updated to official shape.</td><td><code>test_runtime_mcp_discovery_and_tool_invocation</code>, <code>tests/test_apps.py</code></td></tr>
+        <tr><td><span class="pill ok">P1</span></td><td>Duplicate MCP mutations on repeated identical requests</td><td><code>AppTransaction.invoke()</code> adds session-local receipt/result idempotency ledger keyed by intent+target+tool+canonical args; confirmed duplicates replay cached result without another mutation; pending/unknown blocks unsafe retry.</td><td><code>test_mcp_duplicate_mutation_is_deduplicated</code></td></tr>
+        <tr><td><span class="pill ok">P1</span></td><td>Large-file write reported false short-write</td><td><code>TaskBridge.write_bytes()</code> accepts official cumulative resulting-file-size returns (as well as chunk-size fakes) across 6 MiB chunks.</td><td><code>test_write_accepts_official_cumulative_size_return</code> (7 MiB)</td></tr>
+        <tr><td><span class="pill ok">P1</span></td><td>Weak document verification (zip renamed .docx passed)</td><td><code>deliverables.py</code> now validates OOXML container members and XML roots: <code>word/document.xml</code> for DOCX, <code>xl/workbook.xml</code> for XLSX, <code>ppt/presentation.xml</code> for PPTX, plus <code>[Content_Types].xml</code> and zip integrity.</td><td><code>test_fake_zip_renamed_docx_rejected</code></td></tr>
+        <tr><td><span class="pill ok">P1</span></td><td>Engineering engines / optimizer not exposed in runtime</td><td>Runtime toolset now includes <code>engineering_calculator</code> (registered civil/mechanical/electrical/structural/convergence plugins) and <code>optimize_candidates</code> (bounded verified optimizer with incumbent trace), dispatched through the policy tool layer.</td><td><code>test_runtime_engineering_and_optimizer_tools</code></td></tr>
+      </tbody>
+    </table>
+  </div>
+
   <h2>Benchmark &amp; results</h2>
   <div class="two-col">
     <div class="card">
-      <h3>Offline verification suite <span class="pill ok" id="suite-pill">93/93 OK</span></h3>
+      <h3>Offline verification suite <span class="pill ok" id="suite-pill">97/97 OK</span></h3>
       <p class="muted">Runs the full harness test suite with a fake evaluator and fake model: protocol correlation, scope denial, cancellation, evidence conflicts, verified publish, archive/workbook/joins, scheduling, engineering plugins, BIM, optimizer, evaluation and release validation.</p>
       <pre>cd harness
 python -m unittest discover -s tests -p 'test_*.py' -v</pre>
@@ -190,7 +204,7 @@ python -m unittest discover -s tests -p 'test_*.py' -v</pre>
   <h2>Reproduce locally</h2>
   <pre>git clone https://github.com/divyanilharsh/ple-agent-harness.git
 cd ple-agent-harness
-python -m unittest discover -s tests -p 'test_*.py' -v      # 93 tests, offline
+python -m unittest discover -s tests -p 'test_*.py' -v      # 97 tests, offline
 
 # Live competition checks (need Docker + model proxy + judge):
 uv run python -m kit check ../harness --cancel-test

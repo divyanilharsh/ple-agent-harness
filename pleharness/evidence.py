@@ -62,7 +62,8 @@ def _classify_context(prefix: str, path: str, instruction: str) -> str | None:
     # direct structural signals
     if "/output/" in lowp or lowp.startswith("output/") or lowp in ("output/", "/output/"):
         return "output"
-    if "/input/" in lowp or "/templates/" in lowp or "/tests/" in lowp:
+    if ("/input/" in lowp or "/templates/" in lowp or "/tests/" in lowp
+            or lowp.startswith(("input/", "templates/", "docs/", "handover/"))):
         return "input"
     # nearest keyword wins
     best_out = max((pre.rfind(k) for k in _OUTPUT_WORDS), default=-1)
@@ -140,12 +141,21 @@ def extract_deliverables(instruction: str, workdir: str) -> list[dict]:
             if (start, end) in seen_spans:
                 continue
             seen_spans.add((start, end))
-            if kind == "file" and not raw.lower().endswith("." + PurePosixPath(raw).suffix.lstrip(".").lower()):
+            suffix_l = PurePosixPath(raw).suffix.lower()
+            if kind == "file" and not raw.lower().endswith(suffix_l):
                 continue
             # context: 140 chars before and the line itself
             prefix = line[max(0, start - 140):start]
             if ctx_base.strip() and not prefix.strip():
                 prefix = ctx_base + prefix
+            if kind == "file" and suffix_l == ".md":
+                # Markdown files are usually instructions/notes; require local write/save context.
+                local = line[max(0, start - 70):start].lower()
+                if raw.lower() in ("task.md", "instruction.md", "readme.md", "design_basis.md") and raw.lower() != "design_basis.md":
+                    continue
+                if not any(k in local for k in ("write", "save", "output", "deliver", "named", "as `", "as ", "hand back")):
+                    if not raw.lower() == "design_basis.md":
+                        continue
             cls = "output" if kind == "dir" else _classify_context(prefix, raw, line)
             if kind == "dir":
                 # only explicit output-like destination dirs
@@ -158,8 +168,23 @@ def extract_deliverables(instruction: str, workdir: str) -> list[dict]:
             if cls == "output":
                 add_path(raw, "file")
 
-    # Prefer explicit archive deliverable: drop files that are likely members inside that archive
     items = list(found.values())
+    # If explicit absolute deliverables exist, drop relative/bare duplicate guesses.
+    abs_files = [d for d in items if d["kind"] == "file" and not d.get("relative") and not d.get("bare")]
+    if abs_files:
+        abs_names = {d["basename"].lower() for d in abs_files}
+        items = abs_files + [d for d in items if d["kind"] == "dir"]
+    # Deduplicate by basename when a more specific path exists.
+    seen_base: set[tuple[str, str]] = set()
+    deduped = []
+    for d in items:
+        key = (d["kind"], d["basename"].lower() if d["kind"] == "file" else d["path"])
+        if key in seen_base:
+            continue
+        seen_base.add(key)
+        deduped.append(d)
+    items = deduped
+    # Prefer explicit archive deliverable: drop files that are likely members inside that archive
     zips = [d for d in items if d["kind"] == "file" and d["media_type"] == "application/zip"]
     if zips:
         out = []

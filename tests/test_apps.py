@@ -30,13 +30,13 @@ class FakeAppSession(FakeSession):
             payload["error"] = error
         else:
             payload["result"] = result
-        return {"ok": True, "status": 200, "headers": headers or {},
-                "body_b64": base64.b64encode(json.dumps(payload).encode()).decode()}
+        return {"status": 200, "headers": headers or {},
+                "body": json.dumps(payload).encode(), "truncated": False}
 
     async def http(self, url, method="POST", headers=None, body=b"", timeout_sec=120):
         msg = json.loads(body.decode())
         if "id" not in msg:
-            return {"ok": True, "status": 202, "headers": {}, "body_b64": ""}
+            return {"status": 202, "headers": {}, "body": b"", "truncated": False}
         rid, m = msg["id"], msg.get("method")
         if m == "initialize":
             return self._reply({"protocolVersion": "2025-06-18", "capabilities": {}}, rid=rid,

@@ -167,3 +167,41 @@ DEFAULT_PLUGINS = {
     "electrical_voltage_drop": check_voltage_drop,
     "structural_diaphragm": check_diaphragm,
 }
+
+def run_engineering_tool(plugin: str, inputs: dict) -> dict:
+    """Runtime adapter: dispatches only registered deterministic plugins/kwargs."""
+    if not isinstance(plugin, str) or not isinstance(inputs, dict):
+        raise ValueError("plugin must be a string and inputs an object")
+    fn = DEFAULT_PLUGINS.get(plugin)
+    if fn is None and plugin == "converge_friction":
+        fn = converge_friction
+    if fn is None:
+        raise KeyError(f"unknown engineering plugin: {plugin!r}")
+    result = fn(**inputs)
+    result["plugin"] = plugin
+    return result
+
+
+ENGINEERING_PLUGIN_NAMES = sorted(list(DEFAULT_PLUGINS) + ["converge_friction"])
+
+
+def engineering_tool_definition() -> dict:
+    return {
+        "type": "function",
+        "function": {
+            "name": "engineering_calculator",
+            "description": (
+                "Run a registered deterministic engineering calculation plugin. "
+                "Available plugins: " + ", ".join(ENGINEERING_PLUGIN_NAMES) +
+                ". Inputs must match the plugin's named parameters and explicit units."
+            ),
+            "parameters": {
+                "type": "object",
+                "properties": {
+                    "plugin": {"type": "string", "enum": ENGINEERING_PLUGIN_NAMES},
+                    "inputs": {"type": "object"},
+                },
+                "required": ["plugin", "inputs"],
+            },
+        },
+    }
