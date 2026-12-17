@@ -18,9 +18,15 @@ jobs:
           curl -s -w "\nHTTP %{http_code}\n" https://api.deepseek.com/user/balance \
             -H "Authorization: Bearer $DEEPSEEK_API_KEY"
 
-      - name: DeepSeek lightweight model list check
+      - name: DeepSeek model aliases
         env:
           DEEPSEEK_API_KEY: ${{ secrets.DEEPSEEK_API_KEY }}
         run: |
-          curl -s -w "\nHTTP %{http_code}\n" https://api.deepseek.com/models \
-            -H "Authorization: Bearer $DEEPSEEK_API_KEY"
+          for m in deepseek-chat deepseek-flash deepseek-v4-pro; do
+            echo "=== $m ==="
+            curl -s -w "\nHTTP %{http_code}\n" https://api.deepseek.com/chat/completions \
+              -H "Authorization: Bearer $DEEPSEEK_API_KEY" \
+              -H "Content-Type: application/json" \
+              -d "{\"model\":\"$m\",\"messages\":[{\"role\":\"user\",\"content\":\"Reply with the single word ok\"}],\"max_tokens\":16}"
+            echo
+          done
