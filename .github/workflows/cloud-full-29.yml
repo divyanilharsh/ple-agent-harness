@@ -25,7 +25,7 @@ jobs:
     timeout-minutes: 210
     strategy:
       fail-fast: false
-      max-parallel: 10
+      max-parallel: 4
       matrix:
         include:
           - batch: "batch-01"
@@ -127,6 +127,32 @@ jobs:
           p.write_text(s)
           print("local model config:", [l for l in p.read_text().splitlines() if l.startswith(("model_api:", "model_base_url:", "env:", "  PLE_TASK"))])
           PY
+
+      - name: Patch PLE downloader concurrency (CI only)
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          p = Path("ple/eval/run.py")
+          s = p.read_text()
+          old = """        allow_patterns=[f"tasks/{t}/**" for t in ids],
+    )"""
+          new = """        allow_patterns=[f"tasks/{t}/**" for t in ids],
+        max_workers=2,
+    )"""
+          if old in s:
+              p.write_text(s.replace(old, new))
+              print("patched snapshot_download max_workers=2")
+          else:
+              print("WARNING: downloader patch target not found")
+          PY
+
+      - name: Cache downloaded dev tasks (per batch)
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/plebench/tasks
+          key: ple-tasks-${{ matrix.batch }}-${{ hashFiles('ple/eval/dev_set.yaml') }}
+          restore-keys: |
+            ple-tasks-${{ matrix.batch }}-
 
       - name: Run dev tasks for batch
         run: |
