@@ -71,6 +71,18 @@ jobs:
           import json, pathlib, time
           rows = {}
           meta = {}
+          existing = pathlib.Path("docs/full-run-results.json")
+          if existing.exists():
+              try:
+                  old = json.loads(existing.read_text())
+                  for t in old.get("tasks", []):
+                      tid = t.get("id")
+                      if not tid:
+                          continue
+                      rows[tid] = dict(t)
+                      meta[tid] = {k: t.get(k) for k in ("submission", "model", "judge_model", "date") if t.get(k)}
+              except Exception as exc:
+                  print("could not read existing results:", exc)
           for f in sorted(pathlib.Path("collected").rglob("results.json")):
               try:
                   d = json.loads(f.read_text())
