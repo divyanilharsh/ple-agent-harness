@@ -1,0 +1,34 @@
+{
+  "generated_at": "2026-12-17T03:29:37Z",
+  "source_run": "https://github.com/divyanilharsh/ple-agent-harness/actions/runs/49947706696",
+  "model": "openai-compatible/deepseek-chat",
+  "judge_model": "deepseek-chat",
+  "task_count": 1,
+  "total_tasks": 29,
+  "mean_score": 0.034483,
+  "mean_score_present": 1.0,
+  "tasks": [
+    {
+      "id": "data-center-site-model",
+      "score": 1.0,
+      "reward": 1.0,
+      "measured": true,
+      "status": "ok",
+      "kind": "ok",
+      "seconds": 650,
+      "trial": "attempt1/jobs/dev/data-center-site-model__yRMDWt2",
+      "tokens": {
+        "input": 15410537,
+        "cache": 15336576,
+        "output": 150711
+      },
+      "graded_by": "",
+      "artifact": "",
+      "claimed": null,
+      "submission": "ple-agent-harness",
+      "model": "openai-compatible/deepseek-chat",
+      "judge_model": "deepseek-chat",
+      "date": "2026-12-17T01:25:12Z"
+    }
+  ]
+}
