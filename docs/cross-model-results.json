@@ -1,0 +1,118 @@
+{
+  "generated_at": "2026-12-17T14:56:27Z",
+  "source_run": "https://github.com/divyanilharsh/ple-agent-harness/actions/runs/50071070948",
+  "task_count": 5,
+  "mean_score": 0.204047,
+  "tasks": [
+    {
+      "id": "data-center-site-model",
+      "score": 0.0,
+      "reward": 0.0,
+      "measured": true,
+      "status": "harness: NonZeroAgentExitCodeError",
+      "kind": "harness",
+      "seconds": 1801,
+      "trial": "attempt1/jobs/dev/data-center-site-model__5LAgCNF",
+      "tokens": {
+        "input": 2367987,
+        "cache": 2347136,
+        "output": 96208
+      },
+      "graded_by": "",
+      "artifact": "",
+      "claimed": null,
+      "submission": "ple-agent-harness",
+      "model": "openai-compatible/deepseek-v4-pro",
+      "judge_model": "deepseek-chat",
+      "date": "2026-12-17T14:38:38Z"
+    },
+    {
+      "id": "fire-solve-convergence",
+      "score": 0.263566,
+      "reward": 0.263566,
+      "measured": true,
+      "status": "ok",
+      "kind": "ok",
+      "seconds": 567,
+      "trial": "attempt1/jobs/dev/fire-solve-convergence__rdaYfmg",
+      "tokens": {
+        "input": 2918188,
+        "cache": 2793472,
+        "output": 47139
+      },
+      "graded_by": "",
+      "artifact": "",
+      "claimed": null,
+      "submission": "ple-agent-harness",
+      "model": "openai-compatible/deepseek-v4-pro",
+      "judge_model": "deepseek-chat",
+      "date": "2026-12-17T14:30:27Z"
+    },
+    {
+      "id": "footing-settlement-verification",
+      "score": 0.306452,
+      "reward": 0.306452,
+      "measured": true,
+      "status": "ok",
+      "kind": "ok",
+      "seconds": 428,
+      "trial": "attempt1/jobs/dev/footing-settlement-verification__eHp8aEz",
+      "tokens": {
+        "input": 4631166,
+        "cache": 4482432,
+        "output": 30386
+      },
+      "graded_by": "",
+      "artifact": "",
+      "claimed": null,
+      "submission": "ple-agent-harness",
+      "model": "openai-compatible/deepseek-v4-pro",
+      "judge_model": "deepseek-chat",
+      "date": "2026-12-17T14:38:52Z"
+    },
+    {
+      "id": "landscape-sheet-revision",
+      "score": 0.116883,
+      "reward": 0.116883,
+      "measured": true,
+      "status": "ok",
+      "kind": "ok",
+      "seconds": 377,
+      "trial": "attempt1/jobs/dev/landscape-sheet-revision__zHUT7Vf",
+      "tokens": {
+        "input": 1894479,
+        "cache": 1816192,
+        "output": 26537
+      },
+      "graded_by": "",
+      "artifact": "",
+      "claimed": null,
+      "submission": "ple-agent-harness",
+      "model": "openai-compatible/deepseek-v4-pro",
+      "judge_model": "deepseek-chat",
+      "date": "2026-12-17T14:15:36Z"
+    },
+    {
+      "id": "pre-application-capacity-response",
+      "score": 0.333333,
+      "reward": 0.333333,
+      "measured": true,
+      "status": "ok",
+      "kind": "ok",
+      "seconds": 772,
+      "trial": "attempt1/jobs/dev/pre-application-capacity-respons__rsnyB5C",
+      "tokens": {
+        "input": 11413411,
+        "cache": 11188864,
+        "output": 49204
+      },
+      "graded_by": "",
+      "artifact": "",
+      "claimed": null,
+      "submission": "ple-agent-harness",
+      "model": "openai-compatible/deepseek-v4-pro",
+      "judge_model": "deepseek-chat",
+      "date": "2026-12-17T14:55:19Z"
+    }
+  ]
+}
