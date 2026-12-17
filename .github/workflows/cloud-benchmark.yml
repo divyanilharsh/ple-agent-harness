@@ -126,7 +126,7 @@ jobs:
           cd ple
           uv run python -m kit check ../my-harness \
             --env-file "$RUNNER_TEMP/ple-env/local.env" \
-            --cancel-test --rebuild
+            --rebuild
 
       - name: Dev-set pilot or full benchmark
         run: |
