@@ -408,6 +408,14 @@ async def run_harness(session: Any, *, model: Any = None,
     total_in = bridge.time_left()
     if total_in is None:
         total_in = bridge.limits.get("agent_timeout_sec")
+    env_cap = os.environ.get("PLE_TASK_BUDGET_SEC", "").strip()
+    if env_cap:
+        try:
+            cap_val = float(env_cap)
+            if cap_val > 0:
+                total_in = cap_val if total_in is None else min(float(total_in), cap_val)
+        except ValueError:
+            pass
     budget = Budget(total_in, clock=clock or time.monotonic)
     token = CancellationToken()
     contract = parse_task_contract(bridge.instruction, bridge.workdir, bridge.limits,
@@ -469,11 +477,13 @@ async def run_harness(session: Any, *, model: Any = None,
         while True:
             if token.is_set():
                 raise asyncio.CancelledError(token.reason or "cancelled")
-            left = bridge.time_left()
-            if left is None:
-                wrap_up = budget.in_reserve()
+            raw_left = bridge.time_left()
+            budget_left = budget.remaining()
+            if raw_left is None:
+                left = budget_left
             else:
-                wrap_up = left <= budget.reserve
+                left = min(float(raw_left), budget_left)
+            wrap_up = left <= budget.reserve
             if wrap_up and messages[-1:] != [WRAP_UP]:
                 messages.append(dict(WRAP_UP))
             if left is None:
