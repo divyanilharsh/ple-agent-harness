@@ -1,0 +1,51 @@
+name: Diagnose Build Clone
+
+on:
+  workflow_dispatch: {}
+
+permissions:
+  contents: read
+
+jobs:
+  clone-test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        mode: [nocleanup, cleanup]
+    steps:
+      - name: Checkout harness entry
+        uses: actions/checkout@v4
+        with:
+          path: my-harness
+
+      - name: Free disk space on runner
+        if: matrix.mode == 'cleanup'
+        run: |
+          df -h /
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc \
+            /opt/hostedtoolcache/CodeQL /usr/local/share/boost /usr/lib/jvm \
+            /etc/mysql /usr/local/share/chromium /usr/share/swift \
+            /usr/local/.ghcup /opt/az /usr/local/lib/node_modules \
+            /usr/local/share/powershell /usr/share/miniconda || true
+          sudo docker system prune -af || true
+          df -h /
+
+      - name: Try exact kit clone
+        run: |
+          set -x
+          du -sh my-harness/.git
+          git -C my-harness log --oneline -3
+          mkdir -p /tmp/clonetest && cd /tmp/clonetest
+          time timeout 45s git clone --no-checkout --no-local \
+            --config=remote.origin.fetch=+refs/remotes/origin/*:refs/remotes/github/* \
+            --filter=blob:none \
+            --upload-pack="git -c uploadpack.allowFilter=true upload-pack" \
+            -- "$GITHUB_WORKSPACE/my-harness" staged 2>&1 | tail -30
+          echo "EXIT=$?"
+          time timeout 45s git clone --no-checkout --no-local \
+            --config=remote.origin.fetch=+refs/remotes/origin/*:refs/remotes/github/* \
+            -- "$GITHUB_WORKSPACE/my-harness" full 2>&1 | tail -10
+          echo "FULL_EXIT=$?"
+          ls -la
